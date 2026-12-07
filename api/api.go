@@ -2,12 +2,19 @@ package dino
 
 import (
 	"encoding/json"
-	"fmt"
+	"errors"
 	"net/http"
+	"os"
 	"time"
 )
 
 var Url string = "https://dinofyi.com/api/v1/"
+func getenv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
 
 type Dinosaur struct {
 	Nom              string `json:"name"`
@@ -40,23 +47,41 @@ type Site struct {
 	Slug               string `json:"slug"`
 }
 
+var ErrNotFound = errors.New("ressource introuvable")
+var ErrBadGateway = errors.New("reponse inattendue de l'API")
+
 var client = &http.Client{Timeout: 3 * time.Second}
 
-func GetJson(Url string, destination any) error {
-	req, err := http.NewRequest("GET", Url, nil)
+func getJSON(url string, destination any) error {
+	req, err := http.NewRequest("GET", url, nil)
+	//fait une nouvelle requete pour get localhost 9000
 	if err != nil {
-		return fmt.Errorf("erreur de requete: %d", err)
+		return err
 	}
+	//remplie le header
 	req.Header.Set("Accept", "application/json")
 
+	key := os.Getenv("API_KEY")
+	if key != "" {
+		req.Header.Set("Authorization", "Bearer "+key)
+	}
+	// envoie la requete et attent la reponse
 	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
+	//gestions des erreurs
+	if resp.StatusCode == 404 {
+		return ErrNotFound
+	}
+	if resp.StatusCode != 200 {
+		return ErrBadGateway
+	}
+
 	err = json.NewDecoder(resp.Body).Decode(destination)
 	if err != nil {
-		return fmt.Errorf("erreur de traduction: %d", err)
+		return ErrBadGateway
 	}
 	return nil
 }
