@@ -1,18 +1,15 @@
 package main
 
 import (
-	"encoding/json"
-	"fmt"
+	//"encoding/json"
+	//"fmt"
 	"log"
 	"net/http"
-	"strconv"
-	"dino"
+	//"strconv"
+	//"api\dino"
 )
-
-
 
 func main() {
 	mux := http.NewServeMux()
 	log.Fatal(http.ListenAndServe(":6001", mux))
 }
-

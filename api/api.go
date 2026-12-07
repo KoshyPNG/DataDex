@@ -27,7 +27,7 @@ type Periode struct {
 	Annee_debut    string `json:"start_mya"`
 	Annee_fin      string `json:"end_mya"`
 	Description    string `json:"description"`
-	Nombre_especes string `json:"species_count"`
+	Nombre_especes int    `json:"species_count"`
 	Slug           string `json:"slug"`
 }
 
@@ -35,6 +35,8 @@ type Site struct {
 	Nom                string `json:"formation_name"`
 	Pays               string `json:"country_name"`
 	Nombre_decouvertes int    `json:"discovery_count"`
+	Latitude           string `json:"latitude"`
+	Longitude          string `json:"longitude"`
 	Slug               string `json:"slug"`
 }
 
