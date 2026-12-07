@@ -50,19 +50,11 @@ func afficher(w http.ResponseWriter, status int, page string, data any) {
 }
 
 // debut des handlers
-<<<<<<< Updated upstream
 var apiURL = api.Getenv("API_URL", "http://localhost:9000")
 
 func HandleSites(w http.ResponseWriter, r *http.Request) {
 	var sites []api.Site
 	err := api.GetJSON(apiURL+"/sites/", &sites)
-=======
-var apiURL = Getenv("API_URL", "http://localhost:9000")
-
-func HandleSites(w http.ResponseWriter, r *http.Request) {
-	var sites []Site
-	err := GetJSON(apiURL+"/sites/", &sites)
->>>>>>> Stashed changes
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)
@@ -74,13 +66,8 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
-<<<<<<< Updated upstream
 	var dino []api.Dinosaur
 	err := api.GetJSON(apiURL+"/dinosaurs/", &dino)
-=======
-	var dino []Dinosaur
-	err := GetJSON(apiURL+"/dinosaurs/", &dino)
->>>>>>> Stashed changes
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)
@@ -92,13 +79,8 @@ func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleAccueil(w http.ResponseWriter, r *http.Request) {
-<<<<<<< Updated upstream
 	var dino []api.Dinosaur
 	err := api.GetJSON(apiURL+"/dinosaurs/", &dino)
-=======
-	var dino []Dinosaur
-	err := GetJSON(apiURL+"/dinosaurs/", &dino)
->>>>>>> Stashed changes
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)
@@ -106,26 +88,16 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-<<<<<<< Updated upstream
 	var sites []api.Site
 	err = api.GetJSON(apiURL+"/sites/", &sites)
-=======
-	var sites []Site
-	err = GetJSON(apiURL+"/sites/", &sites)
->>>>>>> Stashed changes
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)
 		//si il y a une erreur on appel la fonction
 		return
 	}
-<<<<<<< Updated upstream
 	var periodes []api.Periode
 	err = api.GetJSON(apiURL+"/periods/", &periodes)
-=======
-	var periodes []Periode
-	err = GetJSON(apiURL+"/periods/", &periodes)
->>>>>>> Stashed changes
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)
