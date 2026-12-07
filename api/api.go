@@ -9,7 +9,7 @@ import (
 )
 
 var Url string = "https://dinofyi.com/api/v1/"
-func getenv(key, fallback string) string {
+func Getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
 	}
@@ -52,7 +52,7 @@ var ErrBadGateway = errors.New("reponse inattendue de l'API")
 
 var client = &http.Client{Timeout: 3 * time.Second}
 
-func getJSON(url string, destination any) error {
+func GetJSON(url string, destination any) error {
 	req, err := http.NewRequest("GET", url, nil)
 	//fait une nouvelle requete pour get localhost 9000
 	if err != nil {

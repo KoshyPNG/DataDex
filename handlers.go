@@ -4,6 +4,8 @@ import (
 	"log"
 	"net/http"
 	"text/template"
+
+	api "dino/api"
 )
 
 var templates = make(map[string]*template.Template)
@@ -48,14 +50,14 @@ func afficher(w http.ResponseWriter, status int, page string, data any) {
 }
 
 // debut des handlers
-var apiURL = getenv("API_URL", "http://localhost:9000")
+var apiURL = api.Getenv("API_URL", "http://localhost:9000")
 
 func HandleSites(w http.ResponseWriter, r *http.Request) {
-	var sites []Site
-	err := getJSON(apiURL+"/sites/", &sites)
+	var sites []api.Site
+	err := api.GetJSON(apiURL+"/sites/", &sites)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
-		handleError(w, err)
+		HandleError(w, err)
 		//si il y a une erreur on appel la fonction
 		return
 	}
@@ -64,11 +66,11 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
-	var dino []Dinosaur
-	err := getJSON(apiURL+"/dinosaurs/", &dino)
+	var dino []api.Dinosaur
+	err := api.GetJSON(apiURL+"/dinosaurs/", &dino)
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
 	if err != nil {
-		handleError(w, err)
+		HandleError(w, err)
 		//si il y a une erreur on appel la fonction
 		return
 	}
@@ -77,28 +79,28 @@ func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleAccueil(w http.ResponseWriter, r *http.Request) {
-	var dino []Dinosaur
-	err := getJSON(apiURL+"/dinosaurs/", &dino)
+	var dino []api.Dinosaur
+	err := api.GetJSON(apiURL+"/dinosaurs/", &dino)
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
 	if err != nil {
-		handleError(w, err)
+		HandleError(w, err)
 		//si il y a une erreur on appel la fonction
 		return
 	}
 
-	var sites []Site
-	err = getJSON(apiURL+"/sites/", &sites)
+	var sites []api.Site
+	err = api.GetJSON(apiURL+"/sites/", &sites)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
-		handleError(w, err)
+		HandleError(w, err)
 		//si il y a une erreur on appel la fonction
 		return
 	}
-	var periodes []Periode
-	err = getJSON(apiURL+"/periods/", &sites)
+	var periodes []api.Periode
+	err = api.GetJSON(apiURL+"/periods/", &periodes)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
-		handleError(w, err)
+		HandleError(w, err)
 		//si il y a une erreur on appel la fonction
 		return
 	}
@@ -121,10 +123,10 @@ type Erreur struct {
 
 // Déterminer le statut HTTP autre que les erreurs de base
 func getStatusFor(err error) int {
-	if err == ErrNotFound {
+	if err == api.ErrNotFound {
 		return http.StatusNotFound
 	}
-	if err == ErrBadGateway {
+	if err == api.ErrBadGateway {
 		return http.StatusBadGateway
 	}
 	return http.StatusGatewayTimeout
