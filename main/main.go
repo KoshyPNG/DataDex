@@ -1,12 +1,13 @@
 package main
 
 import (
-	"fmt"
+	//"encoding/json"
+	//"fmt"
 	"log"
 	"net/http"
+	//"strconv"
+	//"api\dino"
 )
-
-var Url string = "https://dinofyi.com/api/v1/"
 
 func main() {
 	loadPages()
