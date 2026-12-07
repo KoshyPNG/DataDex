@@ -3,6 +3,8 @@ package main
 import (
 	//"encoding/json"
 	//"fmt"
+	Handlers "dino"
+	"fmt"
 	"log"
 	"net/http"
 	//"strconv"
@@ -10,11 +12,11 @@ import (
 )
 
 func main() {
-	loadPages()
+	Handlers.LoadPages()
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", handleAccueil)
-	mux.HandleFunc("GET /dinosaurs", handleDinosaurs)
-	mux.HandleFunc("GET /sites", handleSites)
+	mux.HandleFunc("GET /{$}", Handlers.HandleAccueil)
+	mux.HandleFunc("GET /dinosaurs", Handlers.HandleDinosaurs)
+	mux.HandleFunc("GET /sites", Handlers.HandleSites)
 	log.Fatal(http.ListenAndServe(":6001", mux))
 	fmt.Println()
 

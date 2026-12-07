@@ -1,4 +1,4 @@
-package main
+package dino
 
 import (
 	"log"
@@ -10,7 +10,7 @@ var templates = make(map[string]*template.Template)
 
 //Une table « nom de fichier -> template chargé »
 
-func loadPages() {
+func LoadPages() {
 	// Liste des fichiers à charger
 	Pages := []string{
 		"page/template.html",
@@ -50,7 +50,7 @@ func afficher(w http.ResponseWriter, status int, page string, data any) {
 // debut des handlers
 var apiURL = getenv("API_URL", "http://localhost:9000")
 
-func handleSites(w http.ResponseWriter, r *http.Request) {
+func HandleSites(w http.ResponseWriter, r *http.Request) {
 	var sites []Site
 	err := getJSON(apiURL+"/sites/", &sites)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
@@ -63,7 +63,7 @@ func handleSites(w http.ResponseWriter, r *http.Request) {
 	// on renvoie la page avec la table de donnee pour remplir le html
 }
 
-func handleDinosaurs(w http.ResponseWriter, r *http.Request) {
+func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
 	var dino []Dinosaur
 	err := getJSON(apiURL+"/dinosaurs/", &dino)
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
@@ -76,7 +76,7 @@ func handleDinosaurs(w http.ResponseWriter, r *http.Request) {
 	// on renvoie la page avec la table de donnee pour remplir le html
 }
 
-func handleAccueil(w http.ResponseWriter, r *http.Request) {
+func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	var dino []Dinosaur
 	err := getJSON(apiURL+"/dinosaurs/", &dino)
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
@@ -153,7 +153,7 @@ func afficherError(w http.ResponseWriter, status int) {
 }
 
 // Gérer les erreurs en affichant une page d'erreur
-func handleError(w http.ResponseWriter, err error) {
+func HandleError(w http.ResponseWriter, err error) {
 	log.Println("Erreur :", err)
 	status := getStatusFor(err)
 	afficherError(w, status)
