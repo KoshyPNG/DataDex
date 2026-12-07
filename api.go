@@ -1,22 +1,30 @@
 package main
 
-
-
 import (
+	"encoding/json"
+	"errors"
 	"net/http"
+	"os"
+	"time"
 )
 
+func getenv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}
 
 type Dinosaur struct {
-	Nom              string   `json:"name"`
-	Nom_Scientifique string   `json:"scientific_name"`
-	Classification   string   `json:"classification"`
-	Periode          []string `json:"period"`
-	Alimentation     string   `json:"diet"`
-	Hauteur          string   `json:"height_m"`
-	Largueur         string   `json:"length_m"`
-	Poids            string   `json:"weight_kg"`
-	Id               string   `json:"slug"`
+	Nom              string `json:"name"`
+	Nom_Scientifique string `json:"scientific_name"`
+	Classification   string `json:"classification"`
+	Periode          string `json:"period"`
+	Alimentation     string `json:"diet"`
+	Hauteur          string `json:"height_m"`
+	Largueur         string `json:"length_m"`
+	Poids            string `json:"weight_kg"`
+	Id               string `json:"slug"`
 }
 
 type Periode struct {
@@ -36,8 +44,41 @@ type Site struct {
 	Id                 string `json:"slug"`
 }
 
+var ErrNotFound = errors.New("ressource introuvable")
+var ErrBadGateway = errors.New("reponse inattendue de l'API")
 
+var client = &http.Client{Timeout: 3 * time.Second}
 
-func GetJson(Url,  ) {
-	req, err:= 
+func getJSON(url string, destination any) error {
+	req, err := http.NewRequest("GET", url, nil)
+	//fait une nouvelle requete pour get localhost 9000
+	if err != nil {
+		return err
+	}
+	//remplie le header
+	req.Header.Set("Accept", "application/json")
+
+	key := os.Getenv("API_KEY")
+	if key != "" {
+		req.Header.Set("Authorization", "Bearer "+key)
+	}
+	// envoie la requete et attent la reponse
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	//gestions des erreurs
+	if resp.StatusCode == 404 {
+		return ErrNotFound
+	}
+	if resp.StatusCode != 200 {
+		return ErrBadGateway
+	}
+
+	err = json.NewDecoder(resp.Body).Decode(destination)
+	if err != nil {
+		return ErrBadGateway
+	}
+	return nil
 }
