@@ -13,11 +13,12 @@ var templates = make(map[string]*template.Template)
 func loadPages() {
 	// Liste des fichiers à charger
 	Pages := []string{
-		"page/layout.html",
-		"page/acceuil.html",
-		"pages/sites.html",
-		"pages/classification.html",
-		"pages/erreur.html",
+		"page/template.html",
+		"page/accueil.html",
+		"page/dinosaurs.html",
+		"page/favorites.html",
+		"page/sites.html",
+		"page/erreur.html",
 	}
 	for _, file := range Pages {
 		//Parcours les pages
@@ -51,7 +52,7 @@ var apiURL = getenv("API_URL", "http://localhost:9000")
 
 func handleSites(w http.ResponseWriter, r *http.Request) {
 	var sites []Site
-	err := getJSON(apiURL+"/api/v1/sites/", &sites)
+	err := getJSON(apiURL+"/sites/", &sites)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		handleError(w, err)
@@ -64,7 +65,7 @@ func handleSites(w http.ResponseWriter, r *http.Request) {
 
 func handleDinosaurs(w http.ResponseWriter, r *http.Request) {
 	var dino []Dinosaur
-	err := getJSON(apiURL+"/api/v1/dinosaurs/", &dino)
+	err := getJSON(apiURL+"/dinosaurs/", &dino)
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
 	if err != nil {
 		handleError(w, err)
@@ -77,7 +78,7 @@ func handleDinosaurs(w http.ResponseWriter, r *http.Request) {
 
 func handleAccueil(w http.ResponseWriter, r *http.Request) {
 	var dino []Dinosaur
-	err := getJSON(apiURL+"/api/v1/dinosaurs/", &dino)
+	err := getJSON(apiURL+"/dinosaurs/", &dino)
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
 	if err != nil {
 		handleError(w, err)
@@ -86,7 +87,7 @@ func handleAccueil(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var sites []Site
-	err = getJSON(apiURL+"/api/v1/sites/", &sites)
+	err = getJSON(apiURL+"/sites/", &sites)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		handleError(w, err)
@@ -94,7 +95,7 @@ func handleAccueil(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var periodes []Periode
-	err = getJSON(apiURL+"/api/v1/periods/", &sites)
+	err = getJSON(apiURL+"/periods/", &sites)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		handleError(w, err)
