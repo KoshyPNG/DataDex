@@ -1,0 +1,25 @@
+{{define "content"}}
+<h1>Mes favoris</h1>
+
+<p class="muted" style="margin:.75rem 0 2rem">Liste commune à tous les visiteurs.</p>
+
+{{if .Dinos}}
+<ul class="grid">{{range .Dinos}}
+<li class="card">
+  <h3>{{.Nom}}</h3>
+  <p class="sci">{{.Nom_Scientifique}}</p>
+  <div class="tags">
+    <span class="tag">{{.Classification}}</span>
+    <span class="tag diet">{{.Alimentation}}</span>
+    {{range .Periode}}<span class="tag">{{.}}</span>{{end}}
+  </div>
+  <dl class="specs">
+    <div><dt>Hauteur</dt><dd>{{.Hauteur}} m</dd></div>
+    <div><dt>Longueur</dt><dd>{{.Largueur}} m</dd></div>
+    <div><dt>Poids</dt><dd>{{.Poids}} kg</dd></div>
+  </dl>
+</li>
+{{end}}{{end}}</ul>
+{{else}}
+<div class="empty"><h2>Aucun favori</h2><p><a href="/dinosaurs">Parcourir les dinosaures</a> pour en ajouter.</p></div>{{end}}
+
