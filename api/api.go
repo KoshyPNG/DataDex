@@ -9,6 +9,10 @@ import (
 )
 
 var Url string = "https://dinofyi.com/api/v1/"
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 func Getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
