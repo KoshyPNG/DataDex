@@ -9,6 +9,7 @@ import (
 )
 
 var Url string = "https://dinofyi.com/api/v1/"
+
 func Getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
@@ -78,7 +79,6 @@ func GetJSON(url string, destination any) error {
 	if resp.StatusCode != 200 {
 		return ErrBadGateway
 	}
-
 	err = json.NewDecoder(resp.Body).Decode(destination)
 	if err != nil {
 		return ErrBadGateway

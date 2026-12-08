@@ -12,7 +12,7 @@ func Site_page_id(id string) string {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if int_id < 0 || int_id >= 5828 {
+	if int_id < 0 || int_id > 5827 {
 		log.Fatal("Invalid Site ID")
 	}
 	page := int_id/20  + 1
