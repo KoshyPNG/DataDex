@@ -1,10 +1,10 @@
 package dino
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 	"strconv"
-	"encoding/json"
 )
 
 func Dino_page_id(id string) string {
@@ -15,8 +15,8 @@ func Dino_page_id(id string) string {
 	if int_id < 0 || int_id >= 6143 {
 		log.Fatal("Invalid Dino ID")
 	}
-	page := int_id/20  + 1
-	reste := page%20
+	page := int_id/20 + 1
+	reste := page % 20
 
 	resp, err := http.Get(Url + "dinosaurs/?page=" + strconv.Itoa(page))
 	if err != nil {
