@@ -7,7 +7,7 @@ import (
 	"encoding/json"
 )
 
-func Dino_page_id(id string) string {
+func dino_page_id(id string) string {
 	int_id, err := strconv.Atoi(id)
 	if err != nil {
 		log.Fatal(err)
@@ -40,14 +40,14 @@ func Dino_get(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Missing id parameter", http.StatusBadRequest)
 		return
 	}
-	id = Dino_page_id(id)
+	id = dino_page_id(id)
 	var dino Dinosaur
 	err := GetJSON(Url + "dinosaurs/" + id, &dino)
 	if err != nil {
 		http.Error(w, "Error fetching dinosaur data", http.StatusInternalServerError)
 		return
 	}
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	err = json.NewEncoder(w).Encode(dino)
 	if err != nil {
