@@ -9,6 +9,10 @@ import (
 )
 
 var Url string = "https://dinofyi.com/api/v1/"
+var ErrNotFound = errors.New("ressource introuvable")
+var ErrBadGateway = errors.New("reponse inattendue de l'API")
+
+var client = &http.Client{Timeout: 3 * time.Second}
 
 func Getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
@@ -40,24 +44,18 @@ type Periode struct {
 }
 
 type Site struct {
-	Nom                string  `json:"formation_name"`
-	Pays               string  `json:"country_name"`
-	Nombre_decouvertes int     `json:"discovery_count"`
-	Pourcentage        float64 `json:"-"`
-	Latitude           string  `json:"latitude"`
-	Longitude          string  `json:"longitude"`
-	Slug               string  `json:"slug"`
+	Nom                string `json:"formation_name"`
+	Pays               string `json:"country_name"`
+	Nombre_decouvertes int    `json:"discovery_count"`
+	Latitude           string `json:"latitude"`
+	Longitude          string `json:"longitude"`
+	Slug               string `json:"slug"`
 }
 
 type PaginatedResponse[T any] struct {
 	Count   int `json:"count"`
 	Results []T `json:"results"`
-}
-
-var ErrNotFound = errors.New("ressource introuvable")
-var ErrBadGateway = errors.New("reponse inattendue de l'API")
-
-var client = &http.Client{Timeout: 7 * time.Second}
+} //prend le count des reponses et affiche que les resultats necessaire pour la page
 
 func GetJSON(url string, destination any) error {
 	req, err := http.NewRequest("GET", url, nil)

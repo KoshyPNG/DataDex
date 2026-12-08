@@ -42,9 +42,6 @@ func LoadPages() {
 	}
 
 	// Conserves les noms anglais utilises par les anciens handlers/tests.
-	templates["dinosaurs.html"] = templates["dinosaures.html"]
-	templates["favorites.html"] = templates["favoris.html"]
-	templates["periods.html"] = templates["periodes.html"]
 }
 
 func Afficher(w http.ResponseWriter, status int, page string, data any) {
@@ -66,137 +63,119 @@ func Afficher(w http.ResponseWriter, status int, page string, data any) {
 
 }
 
+//_______debut des handlers____________
+
+var apiURL = api.Getenv("API_URL", "https://dinofyi.com/api/v1")
+
+//prend l'environnement de l'api si il est defini sinon prend l'url par defaut
+
+// renvoie le css quand le main le demande
 func HandleStyle(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(styleFile)
-}
-
-// debut des handlers
-var apiURL = api.Getenv("API_URL", "https://dinofyi.com/api/v1")
+} // ecrit le css avec son header et statut
 
 func HandleSites(w http.ResponseWriter, r *http.Request) {
+	// 1. Lire l'URL, par exemple : /sites?page=2&q=montana
 	page, err := strconv.Atoi(r.URL.Query().Get("page"))
 	if err != nil || page < 1 {
-		page = 1
+		page = 1 // page absente, invalide ou négative : on prend la page 1
 	}
+	recherche := strings.TrimSpace(r.URL.Query().Get("q"))
 
-	var response api.PaginatedResponse[api.Site]
-	err = api.GetJSON(apiURL+"/sites/?page="+strconv.Itoa(page), &response)
-	// on fait une variable site qui est vide et on appel le json pour la remplir
+	// 2. Préparer les paramètres envoyés à l'API
+	params := url.Values{}
+	params.Set("page", strconv.Itoa(page))
+	if recherche != "" {
+		params.Set("search", recherche)
+	} //on prend la page et la recherche dans l'url et on les met dans les parametres pour l'api
+
+	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
+	var reponse api.PaginatedResponse[api.Site]
+	err = api.GetJSON(apiURL+"/sites/?"+params.Encode(), &reponse)
 	if err != nil {
 		HandleError(w, err)
-		//si il y a une erreur on appel la fonction
 		return
-	}
-	sites := response.Results
-	setSitePercentages(sites)
+	} // met le get json dans une page de la bonne taille grace a paginatedresponse
+
+	// 4. Afficher la page
 	Afficher(w, http.StatusOK, "sites.html", map[string]any{
+		"Sites": reponse.Results,
+		"Query": recherche,
 		"avant": page - 1,
 		"ici":   page,
 		"apres": page + 1,
-		"Sites": sites})
-	// on renvoie la page avec la table de donnee pour remplir le html
-}
+	})
+} // on affiche la page avec les resultats de l'api et les parametres de la page et la pagination.
 
-func setSitePercentages(sites []api.Site) {
-	maxDiscoveries := 0
-	for _, site := range sites {
-		if site.Nombre_decouvertes > maxDiscoveries {
-			maxDiscoveries = site.Nombre_decouvertes
-		}
-	}
-	if maxDiscoveries == 0 {
-		return
-	}
-	for i := range sites {
-		sites[i].Pourcentage = float64(sites[i].Nombre_decouvertes) * 100 / float64(maxDiscoveries)
-	}
-}
-
-func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
+func HandleDinosaures(w http.ResponseWriter, r *http.Request) {
+	// 1. Lire l'URL, par exemple : /sites?page=2&q=montana
 	page, err := strconv.Atoi(r.URL.Query().Get("page"))
 	if err != nil || page < 1 {
-		page = 1
+		page = 1 // page absente, invalide ou négative : on prend la page 1
 	}
+	recherche := strings.TrimSpace(r.URL.Query().Get("q"))
 
-	search := strings.TrimSpace(r.URL.Query().Get("q"))
-	var dinosaures []api.Dinosaur
+	// 2. Préparer les paramètres envoyés à l'API
+	params := url.Values{}
+	params.Set("page", strconv.Itoa(page))
+	if recherche != "" {
+		params.Set("search", recherche)
+	} //on prend la page et la recherche dans l'url et on les met dans les parametres pour l'api
 
-	if search != "" {
-		dinosaures = make([]api.Dinosaur, 0)
-		for _, currentPage := range []int{1, 2} {
-			values := url.Values{}
-			values.Set("search", search)
-			values.Set("page", strconv.Itoa(currentPage))
+	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
+	var reponse api.PaginatedResponse[api.Dinosaur]
+	err = api.GetJSON(apiURL+"/dinosaurs/?"+params.Encode(), &reponse)
+	if err != nil {
+		HandleError(w, err)
+		return
+	} // met le get json dans une page de la bonne taille grace a paginatedresponse
 
-			var response api.PaginatedResponse[api.Dinosaur]
-			if err := api.GetJSON(apiURL+"/dinosaurs/?"+values.Encode(), &response); err != nil {
-				HandleError(w, err)
-				return
-			}
-			dinosaures = append(dinosaures, response.Results...)
-		}
-	} else {
-		var response api.PaginatedResponse[api.Dinosaur]
-		values := url.Values{}
-		values.Set("page", strconv.Itoa(page))
-		if err := api.GetJSON(apiURL+"/dinosaurs/?"+values.Encode(), &response); err != nil {
-			HandleError(w, err)
-			return
-		}
-		dinosaures = response.Results
-	}
-
-	Afficher(w, http.StatusOK, "dinosaurs.html", map[string]any{
+	// 4. Afficher la page
+	Afficher(w, http.StatusOK, "dinosaures.html", map[string]any{
+		"Dinosaures": reponse.Results,
+		"Query":      recherche,
 		"avant":      page - 1,
 		"ici":        page,
 		"apres":      page + 1,
-		"Dinosaures": dinosaures,
-		"Dinosaurs":  dinosaures,
-		"Recherche":  search,
-		"Query":      search,
 	})
-}
+} // on affiche la page avec les resultats de l'api et les parametres de la page et la pagination.
 
-func HandlePeriods(w http.ResponseWriter, r *http.Request) {
+func HandlePeriodes(w http.ResponseWriter, r *http.Request) {
+	// 1. Lire l'URL, par exemple : /sites?page=2&q=montana
 	page, err := strconv.Atoi(r.URL.Query().Get("page"))
 	if err != nil || page < 1 {
-		page = 1
+		page = 1 // page absente, invalide ou négative : on prend la page 1
 	}
-	var response api.PaginatedResponse[api.Periode]
-	err = api.GetJSON(apiURL+"/periods/?page="+strconv.Itoa(page), &response)
-	// on fait une variable periode qui est vide et on appel le json pour la remplir
+	recherche := strings.TrimSpace(r.URL.Query().Get("q"))
+
+	// 2. Préparer les paramètres envoyés à l'API
+	params := url.Values{}
+	params.Set("page", strconv.Itoa(page))
+	if recherche != "" {
+		params.Set("search", recherche)
+	} //on prend la page et la recherche dans l'url et on les met dans les parametres pour l'api
+
+	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
+	var reponse api.PaginatedResponse[api.Periode]
+	err = api.GetJSON(apiURL+"/periods/?"+params.Encode(), &reponse)
 	if err != nil {
 		HandleError(w, err)
-		//si il y a une erreur on appel la fonction
 		return
-	}
-	periodes := response.Results
-	Afficher(w, http.StatusOK, "periods.html", map[string]any{
+	} // met le get json dans une page de la bonne taille grace a paginatedresponse
+
+	// 4. Afficher la page
+	Afficher(w, http.StatusOK, "periodes.html", map[string]any{
+		"Periodes": reponse.Results,
+		"Query":    recherche,
 		"avant":    page - 1,
 		"ici":      page,
 		"apres":    page + 1,
-		"Periodes": periodes})
-	// on renvoie la page avec la table de donnee pour remplir le html
-}
-
-func HandleFavorites(w http.ResponseWriter, r *http.Request) {
-	var response api.PaginatedResponse[api.Dinosaur]
-	err := api.GetJSON(apiURL+"/favorites/", &response)
-	// on fait une variable dino qui est vide et on appel le json pour la remplir
-	if err != nil {
-		HandleError(w, err)
-		//si il y a une erreur on appel la fonction
-		return
-	}
-	dinosaures := response.Results
-	Afficher(w, http.StatusOK, "favorites.html", map[string]any{
-		"Dinosaurs":  dinosaures,
-		"Dinosaures": dinosaures,
 	})
-	// on renvoie la page avec la table de donnee pour remplir le html
-}
+} // on affiche la page avec les resultats de l'api et les parametres de la page et la pagination.
+
+//func HandleFavorites(w http.ResponseWriter, r *http.Request) {}
 
 func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	var dinosaurResponse api.PaginatedResponse[api.Dinosaur]
@@ -237,7 +216,8 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// erreurs
+//___________handleError__________________
+
 type Erreur struct {
 	Status  int
 	Title   string

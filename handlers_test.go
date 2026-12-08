@@ -18,21 +18,21 @@ func TestPagesRender(t *testing.T) {
 		data any
 	}{
 		{
-			name: "periods.html",
+			name: "periodes.html",
 			data: map[string]any{
 				"Periodes": []api.Periode{{Nom: "Jurassique", Ere: "Mésozoïque"}},
 			},
 		},
 		{
-			name: "dinosaurs.html",
+			name: "dinosaures.html",
 			data: map[string]any{
-				"Dinosaurs": []api.Dinosaur{{Nom: "Test", Periode: "jurassic-early"}},
+				"Dinosaures": []api.Dinosaur{{Nom: "Test", Periode: "jurassic-early"}},
 			},
 		},
 		{
 			name: "favorites.html",
 			data: map[string]any{
-				"Dinos": []api.Dinosaur{{Nom: "Test", Periode: "jurassic-early"}},
+				"Dinosaures": []api.Dinosaur{{Nom: "Test", Periode: "jurassic-early"}},
 			},
 		},
 	}
@@ -75,7 +75,7 @@ func TestHandleDinosaursSearch(t *testing.T) {
 
 	request := httptest.NewRequest(http.MethodGet, "/dinosaurs?q=+Tyrannosaurus+rex+", nil)
 	response := httptest.NewRecorder()
-	HandleDinosaurs(response, request)
+	HandleDinosaures(response, request)
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
