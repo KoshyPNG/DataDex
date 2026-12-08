@@ -8,9 +8,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"text/template"
-
-	api "dino/api"
-	"strconv"
 )
 
 //go:embed page/*.html
@@ -75,7 +72,7 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 	}
 	sites := response.Results
 	setSitePercentages(sites)
-	afficher(w, http.StatusOK, "sites.html", map[string]any{
+	Afficher(w, http.StatusOK, "sites.html", map[string]any{
 		"avant": page - 1,
 		"ici":   page,
 		"apres": page + 1,
@@ -112,7 +109,7 @@ func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	dino := response.Results
-	afficher(w, http.StatusOK, "dinosaurs.html", map[string]any{
+	Afficher(w, http.StatusOK, "dinosaurs.html", map[string]any{
 		"avant":     page - 1,
 		"ici":       page,
 		"apres":     page + 1,
@@ -134,7 +131,7 @@ func HandlePeriods(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	periodes := response.Results
-	afficher(w, http.StatusOK, "periods.html", map[string]any{
+	Afficher(w, http.StatusOK, "periods.html", map[string]any{
 		"avant":    page - 1,
 		"ici":      page,
 		"apres":    page + 1,
