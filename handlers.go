@@ -1,12 +1,17 @@
 package dino
 
 import (
+	"embed"
 	"log"
 	"net/http"
+	"path/filepath"
 	"text/template"
 
 	api "dino/api"
 )
+
+//go:embed page/*.html
+var pageFiles embed.FS
 
 var templates = make(map[string]*template.Template)
 
@@ -15,7 +20,6 @@ var templates = make(map[string]*template.Template)
 func LoadPages() {
 	// Liste des fichiers à charger
 	Pages := []string{
-		"page/template.html",
 		"page/accueil.html",
 		"page/dinosaurs.html",
 		"page/favorites.html",
@@ -24,9 +28,8 @@ func LoadPages() {
 	}
 	for _, file := range Pages {
 		//Parcours les pages
-		page := template.Must(template.ParseFiles(file))
-		//template.ParseFiles(file) lit et compile le fichier
-		name := file[len("templates/"):]
+		page := template.Must(template.ParseFS(pageFiles, "page/template.html", file))
+		name := filepath.Base(file)
 		templates[name] = page
 	}
 }
@@ -50,7 +53,7 @@ func afficher(w http.ResponseWriter, status int, page string, data any) {
 }
 
 // debut des handlers
-var apiURL = api.Getenv("API_URL", "http://localhost:9000")
+var apiURL = api.Getenv("API_URL", "http://localhost:6002")
 
 func HandleSites(w http.ResponseWriter, r *http.Request) {
 	var sites []api.Site
@@ -61,8 +64,24 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 		//si il y a une erreur on appel la fonction
 		return
 	}
+	setSitePercentages(sites)
 	afficher(w, http.StatusOK, "sites.html", map[string]any{"Sites": sites})
 	// on renvoie la page avec la table de donnee pour remplir le html
+}
+
+func setSitePercentages(sites []api.Site) {
+	maxDiscoveries := 0
+	for _, site := range sites {
+		if site.Nombre_decouvertes > maxDiscoveries {
+			maxDiscoveries = site.Nombre_decouvertes
+		}
+	}
+	if maxDiscoveries == 0 {
+		return
+	}
+	for i := range sites {
+		sites[i].Pourcentage = float64(sites[i].Nombre_decouvertes) * 100 / float64(maxDiscoveries)
+	}
 }
 
 func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
@@ -106,7 +125,7 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Afficher la page
-	afficher(w, http.StatusOK, "artist.html", map[string]any{
+	afficher(w, http.StatusOK, "accueil.html", map[string]any{
 		"Dinosaurs": dino,
 		"Sites":     sites,
 		"Periodes":  periodes,
@@ -151,7 +170,7 @@ func afficherError(w http.ResponseWriter, status int) {
 		p.Message = "Une erreur est survenue."
 	}
 
-	afficher(w, status, "error.html", p)
+	afficher(w, status, "erreur.html", p)
 }
 
 // Gérer les erreurs en affichant une page d'erreur
