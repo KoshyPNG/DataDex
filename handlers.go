@@ -50,7 +50,7 @@ func afficher(w http.ResponseWriter, status int, page string, data any) {
 }
 
 // debut des handlers
-var apiURL = api.Getenv("API_URL", "http://localhost:9000")
+var apiURL = api.Getenv("API_URL", "http://localhost:6001")
 
 func HandleSites(w http.ResponseWriter, r *http.Request) {
 	var sites []api.Site
