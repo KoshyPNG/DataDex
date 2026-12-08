@@ -1,5 +1,9 @@
 {{define "content"}}
 <h1>Dinosaures</h1>
+<form method="get" action="/dinosaurs">
+  <input type="search" name="q" value="{{.Query}}" placeholder="Rechercher un dinosaure…">
+  <button type="submit">Rechercher</button>
+</form>
 
 {{if .Dinosaurs}}
 <ul class="grid">{{range .Dinosaurs}}
@@ -24,7 +28,6 @@
   </dl>
 </li>
 {{end}}</ul>
-
 {{else}}
 <div class="empty"><h2>Aucun résultat</h2><p>Essayez un autre mot-clé ou retirez un filtre.</p></div>
 {{end}}

@@ -1,10 +1,12 @@
 package dino
 
 import (
+	api "dino/api"
 	"embed"
 	"log"
 	"net/http"
 	"path/filepath"
+	"strconv"
 	"text/template"
 
 	api "dino/api"
@@ -36,7 +38,7 @@ func LoadPages() {
 	}
 }
 
-func afficher(w http.ResponseWriter, status int, page string, data any) {
+func Afficher(w http.ResponseWriter, status int, page string, data any) {
 	//affiche une page avec des parametres
 	tmpl, ok := templates[page]
 	if !ok {
@@ -75,7 +77,7 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 	setSitePercentages(sites)
 	afficher(w, http.StatusOK, "sites.html", map[string]any{
 		"avant": page - 1,
-		"ici": page,
+		"ici":   page,
 		"apres": page + 1,
 		"Sites": sites})
 	// on renvoie la page avec la table de donnee pour remplir le html
@@ -111,9 +113,9 @@ func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
 	}
 	dino := response.Results
 	afficher(w, http.StatusOK, "dinosaurs.html", map[string]any{
-		"avant": page - 1,
-		"ici": page,
-		"apres": page + 1,
+		"avant":     page - 1,
+		"ici":       page,
+		"apres":     page + 1,
 		"Dinosaurs": dino})
 	// on renvoie la page avec la table de donnee pour remplir le html
 }
@@ -133,9 +135,9 @@ func HandlePeriods(w http.ResponseWriter, r *http.Request) {
 	}
 	periodes := response.Results
 	afficher(w, http.StatusOK, "periods.html", map[string]any{
-		"avant": page - 1,
-		"ici": page,
-		"apres": page + 1,
+		"avant":    page - 1,
+		"ici":      page,
+		"apres":    page + 1,
 		"Periodes": periodes})
 	// on renvoie la page avec la table de donnee pour remplir le html
 }
@@ -172,7 +174,7 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	periodes := periodResponse.Results
 
 	// Afficher la page
-	afficher(w, http.StatusOK, "accueil.html", map[string]any{
+	Afficher(w, http.StatusOK, "accueil.html", map[string]any{
 		"Dinosaurs": dino,
 		"Sites":     sites,
 		"Periodes":  periodes,
@@ -217,7 +219,7 @@ func afficherError(w http.ResponseWriter, status int) {
 		p.Message = "Une erreur est survenue."
 	}
 
-	afficher(w, status, "erreur.html", p)
+	Afficher(w, status, "erreur.html", p)
 }
 
 // Gérer les erreurs en affichant une page d'erreur

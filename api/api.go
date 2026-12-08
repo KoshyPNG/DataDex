@@ -50,6 +50,7 @@ type Site struct {
 }
 
 type PaginatedResponse[T any] struct {
+	Count   int `json:"count"`
 	Results []T `json:"results"`
 }
 
