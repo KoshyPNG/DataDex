@@ -1,13 +1,15 @@
 package dino
 
 import (
+	api "dino/api"
 	"embed"
 	"log"
 	"net/http"
+	"net/url"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"text/template"
-
-	api "dino/api"
 )
 
 //go:embed page/*.html
@@ -35,7 +37,7 @@ func LoadPages() {
 	}
 }
 
-func afficher(w http.ResponseWriter, status int, page string, data any) {
+func Afficher(w http.ResponseWriter, status int, page string, data any) {
 	//affiche une page avec des parametres
 	tmpl, ok := templates[page]
 	if !ok {
@@ -67,7 +69,7 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 	}
 	sites := response.Results
 	setSitePercentages(sites)
-	afficher(w, http.StatusOK, "sites.html", map[string]any{"Sites": sites})
+	Afficher(w, http.StatusOK, "sites.html", map[string]any{"Sites": sites})
 	// on renvoie la page avec la table de donnee pour remplir le html
 }
 
@@ -87,16 +89,38 @@ func setSitePercentages(sites []api.Site) {
 }
 
 func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
-	var response api.PaginatedResponse[api.Dinosaur]
-	err := api.GetJSON(apiURL+"/dinosaurs/", &response)
-	// on fait une variable dino qui est vide et on appel le json pour la remplir
-	if err != nil {
-		HandleError(w, err)
-		//si il y a une erreur on appel la fonction
-		return
+	texte := strings.TrimSpace(r.URL.Query().Get("q"))
+
+	var dinosaures []api.Dinosaur
+	for page := 1; ; page++ {
+		params := url.Values{}
+		if texte != "" {
+			params.Set("search", texte)
+		}
+		if page > 1 {
+			params.Set("page", strconv.Itoa(page))
+		}
+
+		endpoint := apiURL + "/dinosaurs/"
+		if encoded := params.Encode(); encoded != "" {
+			endpoint += "?" + encoded
+		}
+
+		var response api.PaginatedResponse[api.Dinosaur]
+		if err := api.GetJSON(endpoint, &response); err != nil {
+			HandleError(w, err)
+			return
+		}
+		dinosaures = append(dinosaures, response.Results...)
+
+		if texte == "" || len(dinosaures) >= response.Count || len(response.Results) == 0 {
+			break
+		}
 	}
-	dino := response.Results
-	afficher(w, http.StatusOK, "dinosaurs.html", map[string]any{"Dinosaurs": dino})
+	Afficher(w, http.StatusOK, "dinosaurs.html", map[string]any{
+		"Dinosaurs": dinosaures,
+		"Query":     texte,
+	})
 	// on renvoie la page avec la table de donnee pour remplir le html
 }
 
@@ -110,7 +134,7 @@ func HandlePeriods(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	periodes := response.Results
-	afficher(w, http.StatusOK, "periods.html", map[string]any{"Periodes": periodes})
+	Afficher(w, http.StatusOK, "periods.html", map[string]any{"Periodes": periodes})
 	// on renvoie la page avec la table de donnee pour remplir le html
 }
 
@@ -146,7 +170,7 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	periodes := periodResponse.Results
 
 	// Afficher la page
-	afficher(w, http.StatusOK, "accueil.html", map[string]any{
+	Afficher(w, http.StatusOK, "accueil.html", map[string]any{
 		"Dinosaurs": dino,
 		"Sites":     sites,
 		"Periodes":  periodes,
@@ -191,7 +215,7 @@ func afficherError(w http.ResponseWriter, status int) {
 		p.Message = "Une erreur est survenue."
 	}
 
-	afficher(w, status, "erreur.html", p)
+	Afficher(w, status, "erreur.html", p)
 }
 
 // Gérer les erreurs en affichant une page d'erreur

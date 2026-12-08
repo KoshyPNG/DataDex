@@ -1,6 +1,10 @@
 {{define "content"}}
 <section class="hero">
   <h1>Explorez 250 millions d’années de dinosaures.</h1>
+  <form method="get" action="/dinosaurs" role="search">
+  <input type="search" name="q" value="{{.Query}}" placeholder="Rechercher un dinosaure…">
+  <button type="submit">Rechercher</button>
+</form>
   <p>Cherchez une espèce, parcourez les grandes familles et découvrez où les fossiles ont été trouvés.</p>
 </section>
 
