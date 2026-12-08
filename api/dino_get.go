@@ -7,12 +7,12 @@ import (
 	"strconv"
 )
 
-func Dino_page_id(id string) string {
+func dino_page_id(id string) string {
 	int_id, err := strconv.Atoi(id)
 	if err != nil {
 		log.Fatal(err)
 	}
-	if int_id < 0 || int_id >= 6143 {
+	if int_id < 0 || int_id > 6142 {
 		log.Fatal("Invalid Dino ID")
 	}
 	page := int_id/20 + 1
@@ -36,8 +36,22 @@ func Dino_page_id(id string) string {
 
 func Dino_get(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
-	if id == "" {
+	if id == ""  {
 		http.Error(w, "Missing id parameter", http.StatusBadRequest)
+		return
+	}
+	id = dino_page_id(id)
+	var dino Dinosaur
+	err := GetJSON(Url + "dinosaurs/" + id, &dino)
+	if err != nil {
+		http.Error(w, "Error fetching dinosaur data", http.StatusInternalServerError)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	err = json.NewEncoder(w).Encode(dino)
+	if err != nil {
+		http.Error(w, "Error encoding dinosaur data", http.StatusInternalServerError)
 		return
 	}
 }

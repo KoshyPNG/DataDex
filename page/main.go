@@ -19,5 +19,4 @@ func main() {
 	mux.HandleFunc("GET /sites", Handlers.HandleSites)
 	log.Fatal(http.ListenAndServe(":6001", mux))
 	fmt.Println()
-
 }

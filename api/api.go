@@ -80,7 +80,6 @@ func GetJSON(url string, destination any) error {
 	if resp.StatusCode != 200 {
 		return ErrBadGateway
 	}
-
 	err = json.NewDecoder(resp.Body).Decode(destination)
 	if err != nil {
 		return ErrBadGateway
