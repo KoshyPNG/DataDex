@@ -36,13 +36,13 @@ func dino_page_id(id string) string {
 
 func Dino_get(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
-	if id == ""  {
+	if id == "" {
 		http.Error(w, "Missing id parameter", http.StatusBadRequest)
 		return
 	}
 	id = dino_page_id(id)
 	var dino Dinosaur
-	err := GetJSON(Url + "dinosaurs/" + id, &dino)
+	err := GetJSON(Url+"dinosaurs/"+id, &dino)
 	if err != nil {
 		http.Error(w, "Error fetching dinosaur data", http.StatusInternalServerError)
 		return

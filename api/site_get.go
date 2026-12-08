@@ -1,10 +1,10 @@
 package dino
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 	"strconv"
-	"encoding/json"
 )
 
 func site_page_id(id string) string {
@@ -15,8 +15,8 @@ func site_page_id(id string) string {
 	if int_id < 0 || int_id > 5827 {
 		log.Fatal("Invalid Site ID")
 	}
-	page := int_id/20  + 1
-	reste := page%20
+	page := int_id/20 + 1
+	reste := page % 20
 
 	resp, err := http.Get(Url + "sites/?page=" + strconv.Itoa(page))
 	if err != nil {
@@ -42,12 +42,12 @@ func Site_get(w http.ResponseWriter, r *http.Request) {
 	}
 	id = site_page_id(id)
 	var site Site
-	err := GetJSON(Url + "sites/" + id, &site)
+	err := GetJSON(Url+"sites/"+id, &site)
 	if err != nil {
 		http.Error(w, "Error fetching site data", http.StatusInternalServerError)
 		return
 	}
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	err = json.NewEncoder(w).Encode(site)
 	if err != nil {

@@ -1,10 +1,10 @@
 package dino
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 	"strconv"
-	"encoding/json"
 )
 
 func periode_page_id(id string) string {
@@ -38,12 +38,12 @@ func Periode_get(w http.ResponseWriter, r *http.Request) {
 	}
 	id = periode_page_id(id)
 	var periode Periode
-	err := GetJSON(Url + "periods/" + id, &periode)
+	err := GetJSON(Url+"periods/"+id, &periode)
 	if err != nil {
 		http.Error(w, "Error fetching period data", http.StatusInternalServerError)
 		return
 	}
-	
+
 	w.Header().Set("Content-Type", "application/json")
 	err = json.NewEncoder(w).Encode(periode)
 	if err != nil {

@@ -1,12 +1,11 @@
 {{define "content"}}
-<h1>Dinosaures</h1>
-<form method="get" action="/dinosaurs">
-  <input type="search" name="q" value="{{.Query}}" placeholder="Rechercher un dinosaure…">
-  <button type="submit">Rechercher</button>
-</form>
+<h1>Mes favoris</h1>
 
-{{if .Dinosaurs}}
-<ul class="grid">{{range .Dinosaurs}}
+<p class="muted">Liste commune à tous les visiteurs.</p>
+
+
+{{if .Dinosaures}}
+<ul class="grid">{{range .Dinosaures}}
 <li class="card">
   <h3>{{.Nom}}</h3>
   <p class="sci">{{.Nom_Scientifique}}</p>

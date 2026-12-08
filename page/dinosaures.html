@@ -1,10 +1,12 @@
 {{define "content"}}
-<h1>Mes favoris</h1>
+<h1>Dinosaures</h1>
+<form method="get" action="/dinosaurs">
+  <input type="search" name="q" value="{{.Recherche}}{{if not .Recherche}}{{.Query}}{{end}}" placeholder="Rechercher un dinosaure…">
+  <button type="submit">Rechercher</button>
+</form>
 
-<p class="muted" style="margin:.75rem 0 2rem">Liste commune à tous les visiteurs.</p>
-
-{{if .Dinos}}
-<ul class="grid">{{range .Dinos}}
+{{if .Dinosaures}}
+<ul class="grid">{{range .Dinosaures}}
 <li class="card">
   <h3>{{.Nom}}</h3>
   <p class="sci">{{.Nom_Scientifique}}</p>
@@ -14,13 +16,20 @@
     {{if .Periode}}<span class="tag">{{.Periode}}</span>{{end}}
   </div>
   <dl class="specs">
+    {{if .Hauteur}}
     <div><dt>Hauteur</dt><dd>{{.Hauteur}} m</dd></div>
+    {{end}}
+    {{if .Largueur}}
     <div><dt>Longueur</dt><dd>{{.Largueur}} m</dd></div>
+    {{end}}
+    {{if .Poids}}
     <div><dt>Poids</dt><dd>{{.Poids}} kg</dd></div>
+    {{end}}
   </dl>
 </li>
 {{end}}</ul>
 {{else}}
-<div class="empty"><h2>Aucun favori</h2><p><a href="/dinosaurs">Parcourir les dinosaures</a> pour en ajouter.</p></div>{{end}}
+<div class="empty"><h2>Aucun résultat</h2><p>Essayez un autre mot-clé ou retirez un filtre.</p></div>
+{{end}}
 
 {{end}}
