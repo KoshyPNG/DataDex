@@ -20,6 +20,7 @@ func main() {
 	mux.HandleFunc("GET /periods", Handlers.HandlePeriodes)
 	//mux.HandleFunc("GET /favoris", Handlers.HandleFavoris)
 	mux.HandleFunc("GET /style.css", Handlers.HandleStyle)
+	mux.HandleFunc("GET /page/background.jpg", Handlers.HandleBackground)
 	log.Fatal(http.ListenAndServe(":6001", mux))
 	fmt.Println()
 

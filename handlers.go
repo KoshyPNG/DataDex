@@ -36,12 +36,11 @@ func LoadPages() {
 	}
 	for _, file := range Pages {
 		//Parcours les pages
-		page := template.Must(template.ParseFS(pageFiles, "page/modele.html", file))
+		page := template.Must(template.ParseFS(pageFiles, "page/template.html", file))
 		name := filepath.Base(file)
 		templates[name] = page
 	}
 
-	// Conserves les noms anglais utilises par les anciens handlers/tests.
 }
 
 func Afficher(w http.ResponseWriter, status int, page string, data any) {
@@ -75,6 +74,10 @@ func HandleStyle(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(styleFile)
 } // ecrit le css avec son header et statut
+
+func HandleBackground(w http.ResponseWriter, r *http.Request) {
+	http.ServeFileFS(w, r, pageFiles, "page/background.jpg")
+}
 
 func HandleSites(w http.ResponseWriter, r *http.Request) {
 	// 1. Lire l'URL, par exemple : /sites?page=2&q=montana

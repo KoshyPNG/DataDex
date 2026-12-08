@@ -8,10 +8,10 @@
 
 </head>
 <body>
-  <main>
+  <main><h2>
     {{if .avant}}<a href="?page={{.avant}}">Précédent</a>{{end}}
     <span>Page {{.ici}}</span>
-    <a href="?page={{.apres}}">Suivant</a>
+    <a href="?page={{.apres}}">Suivant</a></h2>
     {{block "content" .}}{{end}}
   </main>
   <footer class="site-footer"><div class="wrap">DinoDex – données issues de l’API Dinosaures.</div>

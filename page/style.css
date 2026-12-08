@@ -1,12 +1,12 @@
 ﻿:root {
   --fond: #ECEFEC;        /* fond de la page */
   --papier: #F8F9F7;     /* fond des cartes */
-  --encre: #15292E;       /* texte principal */
+  --encre: #FFFFFF     /* texte principal */
   --attenue: #5B6B6E;     /* texte secondaire */
   --bordure: #C9D1CD;      /* bordures */
-  --sarcelle: #1F6F78;      /* couleur principale */
-  --ambre: #B9791A;     /* accent */
-  --prune: #7A4E6D;      /* accent */
+  --sarcelle: #1e21dc;      /* couleur principale */
+  --ambre: #421ab9;     /* accent */
+  --prune: #23116c;      /* accent */
   --rayon: 6px;
   --police: system-ui, "Segoe UI", Roboto, sans-serif;
 }
@@ -15,7 +15,11 @@
 * { box-sizing: border-box; margin: 0; }
 
 body {
-  background: var(--fond);
+  background-image: url("/page/background.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--encre);
   font: 16px/1.55 var(--police);
 }
@@ -35,6 +39,9 @@ main {
   padding: 2.5rem 1.25rem 4rem;
 }
 section + section { margin-top: 3rem; }
+
+main > h2 { text-indent: 44rem; }
+
 
 /* 4. En-tÃªte et navigation (si votre layout les contient) */
 header {
@@ -56,6 +63,7 @@ nav a { display: block; padding: .4rem .8rem; border-radius: var(--rayon); }
 nav a:hover { background: var(--fond); }
 
 footer {
+  background-color: var(--papier);
   border-top: 1px solid var(--bordure);
   padding: 1.5rem 1.25rem;
   color: var(--attenue);
@@ -84,7 +92,7 @@ main form button {
   padding: .65rem 1.2rem;
   border: 0;
   border-radius: var(--rayon);
-  background: var(--encre);
+  background-color:  var(--prune);
   color: #fff;
   font: inherit;
   font-weight: 600;
