@@ -10,7 +10,7 @@
   <div class="tags">
     <span class="tag">{{.Classification}}</span>
     <span class="tag diet">{{.Alimentation}}</span>
-    {{range .Periode}}<span class="tag">{{.}}</span>{{end}}
+    {{if .Periode}}<span class="tag">{{.Periode}}</span>{{end}}
   </div>
   <dl class="specs">
     <div><dt>Hauteur</dt><dd>{{.Hauteur}} m</dd></div>

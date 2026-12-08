@@ -1,0 +1,16 @@
+{{define "content"}}
+
+<section aria-labelledby="periodes">
+  <h2 id="periodes">Les périodes géologiques</h2>
+  <ol class="timeline">
+    {{range .Periodes}}
+    <li>
+      <div><h3>{{.Nom}} <span class="muted">· {{.Ere}}</span></h3>
+        <p>{{.Description}}</p>
+        <p class="muted">{{.Nombre_especes}} espèces connues</p></div>
+      <div class="when">{{.Annee_debut}} → {{.Annee_fin}} Ma</div>
+    </li>
+    {{else}}<li class="empty">Aucune période disponible.</li>{{end}}
+    {{end}}
+  </ol>
+</section>

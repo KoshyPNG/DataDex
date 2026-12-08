@@ -17,6 +17,7 @@ func main() {
 	mux.HandleFunc("GET /{$}", Handlers.HandleAccueil)
 	mux.HandleFunc("GET /dinosaurs", Handlers.HandleDinosaurs)
 	mux.HandleFunc("GET /sites", Handlers.HandleSites)
+	mux.HandleFunc("GET /periods", Handlers.HandlePeriods)
 	log.Fatal(http.ListenAndServe(":6001", mux))
 	fmt.Println()
 

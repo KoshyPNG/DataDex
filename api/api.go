@@ -49,6 +49,10 @@ type Site struct {
 	Slug               string  `json:"slug"`
 }
 
+type PaginatedResponse[T any] struct {
+	Results []T `json:"results"`
+}
+
 var ErrNotFound = errors.New("ressource introuvable")
 var ErrBadGateway = errors.New("reponse inattendue de l'API")
 
