@@ -7,8 +7,10 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"text/template"
 )
 
@@ -117,20 +119,44 @@ func HandleDinosaurs(w http.ResponseWriter, r *http.Request) {
 	if err != nil || page < 1 {
 		page = 1
 	}
-	var response api.PaginatedResponse[api.Dinosaur]
-	err = api.GetJSON(apiURL+"/dinosaurs/?page="+strconv.Itoa(page), &response)
-	// on fait une variable dino qui est vide et on appel le json pour la remplir
-	if err != nil {
-		HandleError(w, err)
-		//si il y a une erreur on appel la fonction
-		return
+
+	search := strings.TrimSpace(r.URL.Query().Get("q"))
+	var dinosaures []api.Dinosaur
+
+	if search != "" {
+		dinosaures = make([]api.Dinosaur, 0)
+		for _, currentPage := range []int{1, 2} {
+			values := url.Values{}
+			values.Set("search", search)
+			values.Set("page", strconv.Itoa(currentPage))
+
+			var response api.PaginatedResponse[api.Dinosaur]
+			if err := api.GetJSON(apiURL+"/dinosaurs/?"+values.Encode(), &response); err != nil {
+				HandleError(w, err)
+				return
+			}
+			dinosaures = append(dinosaures, response.Results...)
+		}
+	} else {
+		var response api.PaginatedResponse[api.Dinosaur]
+		values := url.Values{}
+		values.Set("page", strconv.Itoa(page))
+		if err := api.GetJSON(apiURL+"/dinosaurs/?"+values.Encode(), &response); err != nil {
+			HandleError(w, err)
+			return
+		}
+		dinosaures = response.Results
 	}
-	dino := response.Results
+
 	Afficher(w, http.StatusOK, "dinosaurs.html", map[string]any{
-		"Dinosaurs": dinosaures,
-		"Query":     texte,
+		"avant":      page - 1,
+		"ici":        page,
+		"apres":      page + 1,
+		"Dinosaures": dinosaures,
+		"Dinosaurs":  dinosaures,
+		"Recherche":  search,
+		"Query":      search,
 	})
-	// on renvoie la page avec la table de donnee pour remplir le html
 }
 
 func HandlePeriods(w http.ResponseWriter, r *http.Request) {
