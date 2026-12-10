@@ -135,10 +135,22 @@ func HandleDinosaures(w http.ResponseWriter, r *http.Request) {
 		return
 	} // met le get json dans une page de la bonne taille grace a paginatedresponse
 
+	favoris, err := LireFavoris()
+	if err != nil {
+		log.Println("Erreur de lecture des favoris :", err)
+		http.Error(w, "Impossible de lire les favoris", http.StatusInternalServerError)
+		return
+	}
+	favorisActifs := make(map[string]bool, len(favoris))
+	for _, slug := range favoris {
+		favorisActifs[slug] = true
+	}
+
 	// 4. Afficher la page
 	Afficher(w, http.StatusOK, "dinosaures.html", map[string]any{
 		"Dinosaures": reponse.Results,
 		"Query":      recherche,
+		"Favoris":    favorisActifs,
 		"avant":      page - 1,
 		"ici":        page,
 		"apres":      page + 1,
@@ -178,7 +190,64 @@ func HandlePeriodes(w http.ResponseWriter, r *http.Request) {
 	})
 } // on affiche la page avec les resultats de l'api et les parametres de la page et la pagination.
 
-//func HandleFavorites(w http.ResponseWriter, r *http.Request) {}
+func HandleFavoris(w http.ResponseWriter, r *http.Request) {
+	slugs, err := LireFavoris()
+	if err != nil {
+		log.Println("Erreur de lecture des favoris :", err)
+		http.Error(w, "Impossible de lire les favoris", http.StatusInternalServerError)
+		return
+	}
+
+	dinosaures := make([]api.Dinosaur, 0, len(slugs))
+	for _, slug := range slugs {
+		var dinosaure api.Dinosaur
+		if err := api.GetJSON(apiURL+"/dinosaurs/"+url.PathEscape(slug), &dinosaure); err != nil {
+			HandleError(w, err)
+			return
+		}
+		dinosaures = append(dinosaures, dinosaure)
+	}
+
+	Afficher(w, http.StatusOK, "favoris.html", map[string]any{
+		"Dinosaures": dinosaures,
+	})
+}
+
+func HandleToggleFavori(w http.ResponseWriter, r *http.Request) {
+	if err := r.ParseForm(); err != nil {
+		http.Error(w, "Formulaire invalide", http.StatusBadRequest)
+		return
+	}
+
+	slug := strings.TrimSpace(r.FormValue("slug"))
+	if slug == "" {
+		http.Error(w, "Slug manquant", http.StatusBadRequest)
+		return
+	}
+	if err := BasculerFavori(slug); err != nil {
+		log.Println("Erreur d'enregistrement des favoris :", err)
+		http.Error(w, "Impossible d'enregistrer le favori", http.StatusInternalServerError)
+		return
+	}
+
+	destination := "/dinosaurs"
+	switch r.FormValue("return") {
+	case "/favoris":
+		destination = "/favoris"
+	case "/dinosaurs":
+		params := url.Values{}
+		if recherche := strings.TrimSpace(r.FormValue("q")); recherche != "" {
+			params.Set("q", recherche)
+		}
+		if requestedPage, err := strconv.Atoi(r.FormValue("page")); err == nil && requestedPage > 1 {
+			params.Set("page", strconv.Itoa(requestedPage))
+		}
+		if encoded := params.Encode(); encoded != "" {
+			destination += "?" + encoded
+		}
+	}
+	http.Redirect(w, r, destination, http.StatusSeeOther)
+}
 
 func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	var dinosaurResponse api.PaginatedResponse[api.Dinosaur]

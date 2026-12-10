@@ -1,14 +1,24 @@
 {{define "content"}}
 <h1>Dinosaures</h1>
-<form method="get" action="/dinosaurs">
-  <input type="search" name="q" value="{{.Recherche}}{{if not .Recherche}}{{.Query}}{{end}}" placeholder="Rechercher un dinosaure…">
+<form class="search-form" method="get" action="/dinosaurs">
+  <input type="search" name="q" value="{{.Query}}" placeholder="Rechercher un dinosaure…">
   <button type="submit">Rechercher</button>
 </form>
 
 {{if .Dinosaures}}
 <ul class="grid">{{range .Dinosaures}}
 <li class="card">
-  <h3>{{.Nom}}</h3>
+  <div class="card-title">
+    <h3>{{.Nom}}</h3>
+    <!-- chaque bouton envoie le slug du dinosaure au serveur. Si ce slug est déjà dans les favoris, le bouton reçoit la classe is-favorite et aria-pressed="true"-->
+    <form class="favorite-form" method="post" action="/favoris/toggle">
+      <input type="hidden" name="slug" value="{{.Slug}}">
+      <input type="hidden" name="return" value="/dinosaurs">
+      <input type="hidden" name="q" value="{{$.Query}}">
+      <input type="hidden" name="page" value="{{$.ici}}">
+      <button type="submit" class="star{{if index $.Favoris .Slug}} is-favorite{{end}}" aria-pressed="{{if index $.Favoris .Slug}}true{{else}}false{{end}}" aria-label="{{if index $.Favoris .Slug}}Retirer des favoris{{else}}Ajouter aux favoris{{end}}">★</button>
+    </form>
+  </div>
   <p class="sci">{{.Nom_Scientifique}}</p>
   <div class="tags">
     <span class="tag">{{.Classification}}</span>

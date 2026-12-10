@@ -3,11 +3,17 @@
 
 <p class="muted">Liste commune à tous les visiteurs.</p>
 
-
 {{if .Dinosaures}}
 <ul class="grid">{{range .Dinosaures}}
 <li class="card">
-  <h3>{{.Nom}}</h3>
+  <div class="card-title">
+    <h3>{{.Nom}}</h3>
+    <form class="favorite-form" method="post" action="/favoris/toggle">
+      <input type="hidden" name="slug" value="{{.Slug}}">
+      <input type="hidden" name="return" value="/favoris">
+      <button type="submit" class="star is-favorite" aria-pressed="true" aria-label="Retirer des favoris">★</button>
+    </form>
+  </div>
   <p class="sci">{{.Nom_Scientifique}}</p>
   <div class="tags">
     <span class="tag">{{.Classification}}</span>
