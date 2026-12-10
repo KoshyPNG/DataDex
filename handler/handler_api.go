@@ -10,8 +10,6 @@ import (
 	"strings"
 )
 
-//_______debut des handlers____________
-
 var apiURL = api.Getenv("API_URL", "https://dinofyi.com/api/v1")
 
 //prend l'environnement de l'api si il est defini sinon prend l'url par defaut
@@ -41,6 +39,18 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 	if recherche != "" {
 		params.Set("search", recherche)
 	} //on prend la page et la recherche dans l'url et on les met dans les parametres pour l'api
+	filtre := LireFiltreSites(r)
+	for k, v := range filtre.Values() {
+		params[k] = v
+	}
+	minimumDecouvertes := 0
+	if filtre.Nombre_decouvertes != "" {
+		minimumDecouvertes, err = strconv.Atoi(filtre.Nombre_decouvertes)
+		if err != nil || minimumDecouvertes < 0 {
+			http.Error(w, "Nombre minimum de découvertes invalide", http.StatusBadRequest)
+			return
+		}
+	}
 
 	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
 	var reponse api.PaginatedResponse[api.Site]
@@ -50,13 +60,24 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 		return
 	} // met le get json dans une page de la bonne taille grace a paginatedresponse
 
+	sites := reponse.Results
+	if filtre.Nombre_decouvertes != "" {
+		sites = make([]api.Site, 0, len(reponse.Results))
+		for _, site := range reponse.Results {
+			if site.Nombre_decouvertes >= minimumDecouvertes {
+				sites = append(sites, site)
+			}
+		}
+	}
+
 	// 4. Afficher la page
 	Afficher(w, http.StatusOK, "sites.html", map[string]any{
-		"Sites": reponse.Results,
-		"Query": recherche,
-		"avant": page - 1,
-		"ici":   page,
-		"apres": page + 1,
+		"Sites":  sites,
+		"Query":  recherche,
+		"Filtre": filtre,
+		"avant":  page - 1,
+		"ici":    page,
+		"apres":  page + 1,
 	})
 } // on affiche la page avec les resultats de l'api et les parametres de la page et la pagination.
 
@@ -74,6 +95,10 @@ func HandleDinosaures(w http.ResponseWriter, r *http.Request) {
 	if recherche != "" {
 		params.Set("search", recherche)
 	} //on prend la page et la recherche dans l'url et on les met dans les parametres pour l'api
+	filtre := LireFiltreDino(r)
+	for k, v := range filtre.Values() {
+		params[k] = v
+	}
 
 	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
 	var reponse api.PaginatedResponse[api.Dinosaur]
@@ -98,6 +123,7 @@ func HandleDinosaures(w http.ResponseWriter, r *http.Request) {
 	Afficher(w, http.StatusOK, "dinosaures.html", map[string]any{
 		"Dinosaures": reponse.Results,
 		"Query":      recherche,
+		"Filtre":     filtre,
 		"Favoris":    favorisActifs,
 		"avant":      page - 1,
 		"ici":        page,
@@ -137,8 +163,6 @@ func HandlePeriodes(w http.ResponseWriter, r *http.Request) {
 		"apres":    page + 1,
 	})
 } // on affiche la page avec les resultats de l'api et les parametres de la page et la pagination.
-
-
 
 func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	var dinosaurResponse api.PaginatedResponse[api.Dinosaur]

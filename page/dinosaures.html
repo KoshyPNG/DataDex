@@ -4,6 +4,12 @@
   <input type="search" name="q" value="{{if .Recherche}}{{.Recherche}}{{else if .Query}}{{.Query}}{{end}}" placeholder="Rechercher un dinosaure…">
   <button type="submit">Rechercher</button>
 </form>
+<form method="get" action="/dinosaurs">
+  <input type="hidden" name="q" value="{{.Query}}">
+  <input name="period" value="{{.Filtre.Periode}}" placeholder="Période">
+  <input name="diet" value="{{.Filtre.Alimentation}}" placeholder="Alimentation">
+  <button>Filtrer</button>
+</form>
 
 {{if .Dinosaures}}
 <ul class="grid">{{range .Dinosaures}}

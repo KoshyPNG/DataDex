@@ -2,6 +2,12 @@
 <section class="white">
 <h1>Sites de fouilles</h1>
 <p class="muted">Formations géologiques où des fossiles ont été extraits.</p>
+<form method="get" action="/sites">
+  <input type="hidden" name="q" value="{{.Query}}">
+  <input name="country" value="{{.Filtre.Pays}}" placeholder="Pays">
+  <input type="number" name="min_discoveries" min="0" step="1" value="{{.Filtre.Nombre_decouvertes}}" placeholder="Nombre minimum de découvertes">
+  <button type="submit">Filtrer</button>
+</form>
 <ul class="sites">
   {{range .Sites}}
   <li>
