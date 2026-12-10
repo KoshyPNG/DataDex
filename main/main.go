@@ -3,7 +3,7 @@ package main
 import (
 	//"encoding/json"
 	//"fmt"
-	Handlers "dino"
+	Handlers "dino/handler"
 	"fmt"
 	"log"
 	"net/http"

@@ -1,66 +1,13 @@
 package dino
 
 import (
-	"bytes"
 	api "dino/api"
-	"embed"
-	"errors"
-	"log"
+	assets "dino/page"
 	"net/http"
 	"net/url"
-	"path/filepath"
 	"strconv"
 	"strings"
-	"text/template"
 )
-
-//go:embed page/*
-var pageFiles embed.FS
-
-//go:embed page/style.css
-var styleFile []byte
-
-var templates = make(map[string]*template.Template)
-
-//Une table « nom de fichier -> template chargé »
-
-func LoadPages() {
-	// Liste des fichiers à charger
-	Pages := []string{
-		"page/accueil.html",
-		"page/dinosaures.html",
-		"page/favoris.html",
-		"page/sites.html",
-		"page/periodes.html",
-		"page/erreur.html",
-	}
-	for _, file := range Pages {
-		//Parcours les pages
-		page := template.Must(template.ParseFS(pageFiles, "page/template.html", file))
-		name := filepath.Base(file)
-		templates[name] = page
-	}
-
-}
-
-func Afficher(w http.ResponseWriter, status int, page string, data any) {
-	//affiche une page avec des parametres
-	tmpl, ok := templates[page]
-	if !ok {
-		http.Error(w, "Template introuvable", http.StatusInternalServerError)
-		return
-	}
-	var body bytes.Buffer
-	if err := tmpl.Execute(&body, data); err != nil {
-		log.Println("Erreur d'exécution du template :", err)
-		http.Error(w, "Erreur interne", http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.WriteHeader(status)
-	_, _ = w.Write(body.Bytes())
-
-}
 
 //_______debut des handlers____________
 
@@ -72,11 +19,11 @@ var apiURL = api.Getenv("API_URL", "https://dinofyi.com/api/v1")
 func HandleStyle(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(styleFile)
+	_, _ = w.Write(assets.Style)
 } // ecrit le css avec son header et statut
 
 func HandleBackground(w http.ResponseWriter, r *http.Request) {
-	http.ServeFileFS(w, r, pageFiles, "page/background.jpg")
+	http.ServeFileFS(w, r, assets.Files, "background.jpg")
 }
 
 func HandleSites(w http.ResponseWriter, r *http.Request) {
@@ -286,56 +233,4 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 		"Sites":     sites,
 		"Periodes":  periodes,
 	})
-}
-
-//___________handleError__________________
-
-type Erreur struct {
-	Status  int
-	Title   string
-	Message string
-}
-
-// Déterminer le statut HTTP autre que les erreurs de base
-func getStatusFor(err error) int {
-	if errors.Is(err, api.ErrNotFound) {
-		return http.StatusNotFound
-	}
-	if errors.Is(err, api.ErrBadGateway) {
-		return http.StatusBadGateway
-	}
-	return http.StatusGatewayTimeout
-}
-
-// Afficher une page d'erreur
-func afficherError(w http.ResponseWriter, status int) {
-	p := Erreur{Status: status}
-
-	switch status {
-	case http.StatusNotFound:
-		p.Title = "Page introuvable"
-		p.Message = "Cette page n'existe pas."
-	case http.StatusBadGateway:
-		p.Title = "Service indisponible"
-		p.Message = "Le service de données ne répond pas correctement."
-	case http.StatusGatewayTimeout:
-		p.Title = "Service trop lent"
-		p.Message = "Le service de données met trop de temps à répondre."
-	default:
-		p.Title = "Erreur"
-		p.Message = "Une erreur est survenue."
-	}
-
-	Afficher(w, status, "erreur.html", p)
-}
-
-// Gérer les erreurs en affichant une page d'erreur
-func HandleError(w http.ResponseWriter, err error) {
-	log.Println("Erreur :", err)
-	status := getStatusFor(err)
-	afficherError(w, status)
-}
-
-func HandleNotFound(w http.ResponseWriter, _ *http.Request) {
-	afficherError(w, http.StatusNotFound)
 }
