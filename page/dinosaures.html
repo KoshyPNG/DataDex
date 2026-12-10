@@ -1,7 +1,8 @@
 {{define "content"}}
 <h1>Dinosaures</h1>
-<form method="get" action="/dinosaurs">
-  <input type="search" name="q" value="{{if .Recherche}}{{.Recherche}}{{else if .Query}}{{.Query}}{{end}}" placeholder="Rechercher un dinosaure…">
+<form class="search-form" method="get" action="/dinosaurs" role="search">
+  <label class="sr-only" for="dinosaur-search">Rechercher un dinosaure</label>
+  <input id="dinosaur-search" type="search" name="q" value="{{if .Recherche}}{{.Recherche}}{{else if .Query}}{{.Query}}{{end}}" placeholder="Rechercher un dinosaure…">
   <button type="submit">Rechercher</button>
 </form>
 

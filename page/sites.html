@@ -1,6 +1,11 @@
 {{define "content"}}
 <section class="white">
 <h1>Sites de fouilles</h1>
+<form class="search-form" method="get" action="/sites" role="search">
+  <label class="sr-only" for="site-search">Rechercher un site de fouilles</label>
+  <input id="site-search" type="search" name="q" value="{{if .Recherche}}{{.Recherche}}{{else if .Query}}{{.Query}}{{end}}" placeholder="Rechercher un site de fouilles">
+  <button type="submit">Rechercher</button>
+</form>
 <p class="muted">Formations géologiques où des fossiles ont été extraits.</p>
 <ul class="sites">
   {{range .Sites}}
@@ -8,7 +13,8 @@
     <strong>{{.Nom}}</strong>
     <span class="muted">{{.Pays}}</span>
     <div>
-      <small>{{.Nombre_decouvertes}} découvertes</small>
+      <small>{{.Nombre_decouvertes}} découvertes</small> <br>
+      <small>Latitude: {{.Latitude}} Longitude: {{.Longitude}}</small>
     </div>
   </li>
   {{else}}<li class="empty">Aucun site disponible.</li>{{end}}

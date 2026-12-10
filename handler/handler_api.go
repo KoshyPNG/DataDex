@@ -138,8 +138,6 @@ func HandlePeriodes(w http.ResponseWriter, r *http.Request) {
 	})
 } // on affiche la page avec les resultats de l'api et les parametres de la page et la pagination.
 
-
-
 func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	var dinosaurResponse api.PaginatedResponse[api.Dinosaur]
 	err := api.GetJSON(apiURL+"/dinosaurs/", &dinosaurResponse)
