@@ -203,6 +203,15 @@ main form.search-form button:hover { background: var(--sarcelle); }
   outline-offset: 3px;
 }
 
+.white {
+  background-color: #fff;
+  border: 1px solid var(--bordure);
+  border-radius: 30px;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+
 /* 13. Petits Ã©crans */
 @media (max-width: 520px) {
   main form.search-form { flex-direction: column; }   /* champ au-dessus du bouton */
