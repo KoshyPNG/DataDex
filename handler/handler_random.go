@@ -12,7 +12,7 @@ func HandleRandomDino(w http.ResponseWriter, r *http.Request) {
 	slug := api.Dino_page_id(strconv.Itoa(rand.Intn(6142)))
 
 	var dino api.Dinosaur
-	err := api.GetJSON(apiURL+"/dinosaurs/"+slug+"/", &dino)
+	err := api.GetJSON(APIURL+"/dinosaurs/"+slug+"/", &dino)
 	if err != nil {
 		HandleError(w, err)
 		return
@@ -43,7 +43,7 @@ func HandleRandomSite(w http.ResponseWriter, r *http.Request) {
 	slug := api.Site_page_id(strconv.Itoa(rand.Intn(5828)))
 
 	var site api.Site
-	err := api.GetJSON(apiURL+"/sites/"+slug+"/", &site)
+	err := api.GetJSON(APIURL+"/sites/"+slug+"/", &site)
 	if err != nil {
 		HandleError(w, err)
 		return

@@ -1,4 +1,4 @@
-package dino
+package dino_test
 
 import (
 	"io"
@@ -10,10 +10,11 @@ import (
 	"testing"
 
 	api "dino/api"
+	handler "dino/handler"
 )
 
 func TestPagesRender(t *testing.T) {
-	LoadPages()
+	handler.LoadPages()
 
 	tests := []struct {
 		name string
@@ -43,12 +44,10 @@ func TestPagesRender(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			tmpl, ok := templates[tt.name]
-			if !ok {
-				t.Fatalf("template %q not loaded", tt.name)
-			}
-			if err := tmpl.Execute(io.Discard, tt.data); err != nil {
-				t.Fatalf("execute template %q: %v", tt.name, err)
+			response := httptest.NewRecorder()
+			handler.Afficher(response, http.StatusOK, tt.name, tt.data)
+			if response.Code != http.StatusOK {
+				t.Fatalf("render template %q: status = %d, want %d", tt.name, response.Code, http.StatusOK)
 			}
 		})
 	}
@@ -69,14 +68,14 @@ func TestHandleDinosaursSearch(t *testing.T) {
 	}))
 	defer apiServer.Close()
 
-	originalAPIURL := apiURL
-	apiURL = apiServer.URL
-	defer func() { apiURL = originalAPIURL }()
-	LoadPages()
+	originalAPIURL := handler.APIURL
+	handler.APIURL = apiServer.URL
+	defer func() { handler.APIURL = originalAPIURL }()
+	handler.LoadPages()
 
 	request := httptest.NewRequest(http.MethodGet, "/dinosaurs?q=+Tyrannosaurus+rex+", nil)
 	response := httptest.NewRecorder()
-	HandleDinosaures(response, request)
+	handler.HandleDinosaures(response, request)
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)
@@ -94,15 +93,15 @@ func TestHandleDinosaursSearch(t *testing.T) {
 }
 
 func TestHandleToggleFavoritePersistsAndRedirects(t *testing.T) {
-	originalPath := cheminFichierFavoris
-	cheminFichierFavoris = filepath.Join(t.TempDir(), "favorites.json")
-	defer func() { cheminFichierFavoris = originalPath }()
+	originalPath := handler.CheminFichierFavoris
+	handler.CheminFichierFavoris = filepath.Join(t.TempDir(), "favorites.json")
+	defer func() { handler.CheminFichierFavoris = originalPath }()
 
 	toggle := func(fields url.Values) *httptest.ResponseRecorder {
 		request := httptest.NewRequest(http.MethodPost, "/favoris/toggle", strings.NewReader(fields.Encode()))
 		request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 		response := httptest.NewRecorder()
-		HandleToggleFavori(response, request)
+		handler.HandleToggleFavori(response, request)
 		return response
 	}
 
@@ -118,7 +117,7 @@ func TestHandleToggleFavoritePersistsAndRedirects(t *testing.T) {
 	if got, want := added.Header().Get("Location"), "/dinosaurs?page=2&q=Tyrannosaurus+rex"; got != want {
 		t.Errorf("add redirect = %q, want %q", got, want)
 	}
-	if favoris, err := LireFavoris(); err != nil || len(favoris) != 1 || favoris[0] != "tyrannosaurus-rex" {
+	if favoris, err := handler.LireFavoris(); err != nil || len(favoris) != 1 || favoris[0] != "tyrannosaurus-rex" {
 		t.Fatalf("saved favorites = %v, error = %v", favoris, err)
 	}
 
@@ -129,16 +128,16 @@ func TestHandleToggleFavoritePersistsAndRedirects(t *testing.T) {
 	if removed.Code != http.StatusSeeOther || removed.Header().Get("Location") != "/favoris" {
 		t.Errorf("remove response = %d, %q; want redirect to /favoris", removed.Code, removed.Header().Get("Location"))
 	}
-	if favoris, err := LireFavoris(); err != nil || len(favoris) != 0 {
+	if favoris, err := handler.LireFavoris(); err != nil || len(favoris) != 0 {
 		t.Errorf("favorites after removal = %v, error = %v; want empty", favoris, err)
 	}
 }
 
 func TestHandleFavoritesRendersSavedDinosaurs(t *testing.T) {
-	originalPath := cheminFichierFavoris
-	cheminFichierFavoris = filepath.Join(t.TempDir(), "favorites.json")
-	defer func() { cheminFichierFavoris = originalPath }()
-	if err := BasculerFavori("tyrannosaurus-rex"); err != nil {
+	originalPath := handler.CheminFichierFavoris
+	handler.CheminFichierFavoris = filepath.Join(t.TempDir(), "favorites.json")
+	defer func() { handler.CheminFichierFavoris = originalPath }()
+	if err := handler.BasculerFavori("tyrannosaurus-rex"); err != nil {
 		t.Fatalf("save favorite: %v", err)
 	}
 
@@ -153,13 +152,13 @@ func TestHandleFavoritesRendersSavedDinosaurs(t *testing.T) {
 	}))
 	defer apiServer.Close()
 
-	originalAPIURL := apiURL
-	apiURL = apiServer.URL
-	defer func() { apiURL = originalAPIURL }()
-	LoadPages()
+	originalAPIURL := handler.APIURL
+	handler.APIURL = apiServer.URL
+	defer func() { handler.APIURL = originalAPIURL }()
+	handler.LoadPages()
 
 	response := httptest.NewRecorder()
-	HandleFavoris(response, httptest.NewRequest(http.MethodGet, "/favoris", nil))
+	handler.HandleFavoris(response, httptest.NewRequest(http.MethodGet, "/favoris", nil))
 
 	if response.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", response.Code, http.StatusOK)

@@ -20,7 +20,7 @@ func HandleFavoris(w http.ResponseWriter, r *http.Request) {
 	dinosaures := make([]api.Dinosaur, 0, len(slugs))
 	for _, slug := range slugs {
 		var dinosaure api.Dinosaur
-		if err := api.GetJSON(apiURL+"/dinosaurs/"+url.PathEscape(slug), &dinosaure); err != nil {
+		if err := api.GetJSON(APIURL+"/dinosaurs/"+url.PathEscape(slug), &dinosaure); err != nil {
 			HandleError(w, err)
 			return
 		}

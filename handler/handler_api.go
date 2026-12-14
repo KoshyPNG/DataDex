@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-var apiURL = api.Getenv("API_URL", "https://dinofyi.com/api/v1")
+var APIURL = api.Getenv("API_URL", "https://dinofyi.com/api/v1")
 
 //prend l'environnement de l'api si il est defini sinon prend l'url par defaut
 
@@ -54,7 +54,7 @@ func HandleSites(w http.ResponseWriter, r *http.Request) {
 
 	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
 	var reponse api.PaginatedResponse[api.Site]
-	err = api.GetJSON(apiURL+"/sites/?"+params.Encode(), &reponse)
+	err = api.GetJSON(APIURL+"/sites/?"+params.Encode(), &reponse)
 	if err != nil {
 		HandleError(w, err)
 		return
@@ -102,7 +102,7 @@ func HandleDinosaures(w http.ResponseWriter, r *http.Request) {
 
 	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
 	var reponse api.PaginatedResponse[api.Dinosaur]
-	err = api.GetJSON(apiURL+"/dinosaurs/?"+params.Encode(), &reponse)
+	err = api.GetJSON(APIURL+"/dinosaurs/?"+params.Encode(), &reponse)
 	if err != nil {
 		HandleError(w, err)
 		return
@@ -148,7 +148,7 @@ func HandlePeriodes(w http.ResponseWriter, r *http.Request) {
 
 	// 3. Appeler l'API (un seul appel, avec ou sans recherche)
 	var reponse api.PaginatedResponse[api.Periode]
-	err = api.GetJSON(apiURL+"/periods/?"+params.Encode(), &reponse)
+	err = api.GetJSON(APIURL+"/periods/?"+params.Encode(), &reponse)
 	if err != nil {
 		HandleError(w, err)
 		return
@@ -166,7 +166,7 @@ func HandlePeriodes(w http.ResponseWriter, r *http.Request) {
 
 func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	var dinosaurResponse api.PaginatedResponse[api.Dinosaur]
-	err := api.GetJSON(apiURL+"/dinosaurs/", &dinosaurResponse)
+	err := api.GetJSON(APIURL+"/dinosaurs/", &dinosaurResponse)
 	// on fait une variable dino qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)
@@ -176,7 +176,7 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	dino := dinosaurResponse.Results
 
 	var siteResponse api.PaginatedResponse[api.Site]
-	err = api.GetJSON(apiURL+"/sites/", &siteResponse)
+	err = api.GetJSON(APIURL+"/sites/", &siteResponse)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)
@@ -186,7 +186,7 @@ func HandleAccueil(w http.ResponseWriter, r *http.Request) {
 	sites := siteResponse.Results
 
 	var periodResponse api.PaginatedResponse[api.Periode]
-	err = api.GetJSON(apiURL+"/periods/", &periodResponse)
+	err = api.GetJSON(APIURL+"/periods/", &periodResponse)
 	// on fait une variable site qui est vide et on appel le json pour la remplir
 	if err != nil {
 		HandleError(w, err)

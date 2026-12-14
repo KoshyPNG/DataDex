@@ -14,7 +14,7 @@ func HandleDinoDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var dinosaur api.Dinosaur
-	if err := api.GetJSON(apiURL+"/dinosaurs/"+url.PathEscape(slug)+"/", &dinosaur); err != nil {
+	if err := api.GetJSON(APIURL+"/dinosaurs/"+url.PathEscape(slug)+"/", &dinosaur); err != nil {
 		HandleError(w, err)
 		return
 	}

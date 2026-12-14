@@ -6,14 +6,12 @@ import (
 	"strings"
 )
 
-var cheminFichierFavoris = "favoris.json"
+// CheminFichierFavoris contient l'emplacement du fichier JSON des favoris.
+var CheminFichierFavoris = "favoris.json"
 
+// LireFavoris retourne les slugs des dinosaures enregistrés comme favoris.
 func LireFavoris() ([]string, error) {
-	return lireFavoris()
-}
-
-func lireFavoris() ([]string, error) {
-	contenu, err := os.ReadFile(cheminFichierFavoris)
+	contenu, err := os.ReadFile(CheminFichierFavoris)
 	if err != nil {
 		if os.IsNotExist(err) {
 			return []string{}, nil
@@ -33,13 +31,14 @@ func lireFavoris() ([]string, error) {
 	return favoris, nil
 }
 
+// BasculerFavori ajoute un favori ou le retire s'il est déjà enregistré.
 func BasculerFavori(slug string) error {
 	slug = strings.TrimSpace(slug)
 	if slug == "" {
 		return os.ErrInvalid
 	}
 
-	favoris, err := lireFavoris()
+	favoris, err := LireFavoris()
 	if err != nil {
 		return err
 	}
@@ -54,10 +53,11 @@ func BasculerFavori(slug string) error {
 	return ecrireFavoris(append(favoris, slug))
 }
 
+// ecrireFavoris sauvegarde la liste des favoris dans le fichier JSON.
 func ecrireFavoris(favoris []string) error {
 	contenu, err := json.MarshalIndent(favoris, "", "  ")
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(cheminFichierFavoris, contenu, 0600)
+	return os.WriteFile(CheminFichierFavoris, contenu, 0600)
 }
