@@ -23,6 +23,7 @@ func LoadPages() {
 		"sites.html",
 		"periodes.html",
 		"erreur.html",
+		"apropos.html",
 	}
 	for _, file := range Pages {
 		//Parcours les pages
@@ -49,4 +50,8 @@ func Afficher(w http.ResponseWriter, status int, page string, data any) {
 	w.WriteHeader(status)
 	_, _ = w.Write(body.Bytes())
 
+}
+
+func HandleAPropos(w http.ResponseWriter, r *http.Request) {
+	Afficher(w, http.StatusOK, "apropos.html", map[string]any{})
 }

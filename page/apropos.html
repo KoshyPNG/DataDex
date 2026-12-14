@@ -1,0 +1,62 @@
+{{define "content"}}
+<section class="white">
+  <h1>À propos du projet</h1>
+  <p class="intro">
+    DinoDex est est simple site de ressensement de données sur les dinosaures, qui interroge l’API <a href="https://dinosaures.fyi">Dinosaures FYI</a> pour récupérer ses informations.
+  </p>
+
+  
+  <div class="faq">
+
+    <details open>
+      <summary>Quelles difficultés avons-nous rencontrées ?</summary>
+      <div class="reponse">
+        <p>
+          <strong>le nombre de handlers et de pages differentes, la deadline et la mise en place de fonctionalités nouvelles on été dures a gérer.</strong> Nous avons eu du mal à gérer les handlers et les pages différentes, ainsi que la deadline et la mise en place de nouvelles fonctionnalités.
+        </p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Quels choix techniques avons-nous faits, et pourquoi ?</summary>
+      <div class="reponse">
+        <p>Nous avons privilégié des solutions simples, qui limitent les risques d’erreur.</p>
+        <ul>
+          <li>
+            <strong>Un seul exécutable.</strong> Grâce à <code>embed</code>, les templates et le CSS
+            sont intégrés au programme : il n’y a qu’un fichier à lancer, sans risque d’oublier un
+            dossier ni de se tromper de chemin.
+          </li>
+          
+          <li>
+            <strong>Une adresse d’API modifiable.</strong> La variable d’environnement
+            <code>API_URL</code> permet de pointer vers une autre adresse sans toucher au code.
+          </li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Qu’avons-nous appris ?</summary>
+      <div class="reponse">
+        <ul>
+          <li>
+            <strong>Faire le lien entre JSON et Go.</strong> Grâce aux tags, le champ <code>Nom</code>
+            est rempli par la clé <code>name</code> de l’API. Le code reste en français alors que les
+            données sont en anglais.
+          </li>
+          <li>
+            <strong>Écrire des templates HTML.</strong> <code>define</code> pour découper une page en
+            blocs, <code>range</code> pour répéter une carte par dinosaure, <code>if</code> pour
+            n’afficher que les informations disponibles.
+          </li>
+          <li>
+            <strong>Prévoir les valeurs inattendues.</strong> Si <code>page</code> est absente,
+            invalide ou négative, le site retombe sur la page 1 au lieu de planter.
+          </li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+{{end}}

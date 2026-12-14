@@ -24,6 +24,8 @@ func main() {
 	mux.HandleFunc("GET /page/background.jpg", Handlers.HandleBackground)
 	mux.HandleFunc("GET /random-dino", Handlers.HandleRandomDino)
 	mux.HandleFunc("GET /random-site", Handlers.HandleRandomSite)
+	mux.HandleFunc("GET /apropos", Handlers.HandleAPropos)
+	mux.HandleFunc("/", Handlers.HandleNotFound)
 	log.Fatal(http.ListenAndServe(":6001", mux))
 	fmt.Println()
 

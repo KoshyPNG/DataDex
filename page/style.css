@@ -237,3 +237,54 @@ main form.search-form button:hover { background: var(--sarcelle); }
 @media (prefers-reduced-motion: no-preference) {
   .card, main form.search-form button, nav a { transition: background .15s, border-color .15s; }
 }
+
+/* ===== Page à propos : à AJOUTER à la fin de style.css ===== */
+
+.apropos .intro {
+  max-width: 60ch;
+  color: var(--muted);
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+}
+
+.faq {
+  display: grid;
+  gap: .75rem;
+  max-width: 780px;
+}
+
+.faq details {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.faq details[open] { border-color: var(--teal); }
+
+/* La question (cliquable) */
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;                 /* retire la flèche par défaut */
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.5rem; color: var(--teal); }
+.faq details[open] summary::after { content: "−"; }
+
+/* La réponse */
+.faq .reponse { padding: 0 1.25rem 1.25rem; }
+.faq .reponse p + p,
+.faq .reponse ul { margin-top: .75rem; }
+.faq .reponse ul { padding-left: 1.2rem; }
+.faq .reponse li + li { margin-top: .6rem; }
+
+.faq code {
+  background: var(--bg);
+  padding: .1rem .35rem;
+  border-radius: 4px;
+  font-size: .9em;
+}
