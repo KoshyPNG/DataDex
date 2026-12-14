@@ -3,14 +3,30 @@
 <form class="search-form" method="get" action="/dinosaurs" role="search">
   <label class="sr-only" for="dinosaur-search">Rechercher un dinosaure</label>
   <input id="dinosaur-search" type="search" name="q" value="{{if .Recherche}}{{.Recherche}}{{else if .Query}}{{.Query}}{{end}}" placeholder="Rechercher un dinosaure…">
+  <input type="hidden" name="limit" value="{{.Limit}}">
+  <input type="hidden" name="period" value="{{.Filtre.Periode}}">
+  <input type="hidden" name="diet" value="{{.Filtre.Alimentation}}">
   <button type="submit">Rechercher</button><a href="/random-dino" class="btn">🎲 Dinosaure au hasard</a>
 </form>
 <form method="get" action="/dinosaurs">
   <input type="hidden" name="q" value="{{.Query}}">
+  <input type="hidden" name="limit" value="{{.Limit}}">
   <input name="period" value="{{.Filtre.Periode}}" placeholder="Période">
   <input name="diet" value="{{.Filtre.Alimentation}}" placeholder="Alimentation">
   <button>Filtrer</button>
 </form>
+
+<form method="post" action="/limit">
+  <label for="dinosaur-limit">Résultats par page</label>
+  <select id="dinosaur-limit" name="limit">
+    <option value="10"{{if eq .Limit 10}} selected{{end}}>10</option>
+    <option value="20"{{if eq .Limit 20}} selected{{end}}>20</option>
+    <option value="40"{{if eq .Limit 40}} selected{{end}}>40</option>
+  </select>
+  <input type="hidden" name="retour" value="{{.Retour}}">
+  <button type="submit">Appliquer</button>
+</form>
+
 
 {{if .Dinosaures}}
 <ul class="grid">{{range .Dinosaures}}
@@ -22,7 +38,10 @@
       <input type="hidden" name="slug" value="{{.Slug}}">
       <input type="hidden" name="return" value="/dinosaurs">
       <input type="hidden" name="q" value="{{$.Query}}">
-      <input type="hidden" name="page" value="{{$.ici}}">
+      <input type="hidden" name="page" value="{{$.Page}}">
+      <input type="hidden" name="limit" value="{{$.Limit}}">
+      <input type="hidden" name="period" value="{{$.Filtre.Periode}}">
+      <input type="hidden" name="diet" value="{{$.Filtre.Alimentation}}">
       <button type="submit" class="star{{if index $.Favoris .Slug}} is-favorite{{end}}" aria-pressed="{{if index $.Favoris .Slug}}true{{else}}false{{end}}" aria-label="{{if index $.Favoris .Slug}}Retirer des favoris{{else}}Ajouter aux favoris{{end}}">★</button>
     </form>
   </div>
@@ -36,8 +55,8 @@
     {{if .Hauteur}}
     <div><dt>Hauteur</dt><dd>{{.Hauteur}} m</dd></div>
     {{end}}
-    {{if .Largueur}}
-    <div><dt>Longueur</dt><dd>{{.Largueur}} m</dd></div>
+    {{if .Longueur}}
+    <div><dt>Longueur</dt><dd>{{.Longueur}} m</dd></div>
     {{end}}
     {{if .Poids}}
     <div><dt>Poids</dt><dd>{{.Poids}} kg</dd></div>

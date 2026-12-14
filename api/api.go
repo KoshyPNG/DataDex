@@ -8,11 +8,11 @@ import (
 	"time"
 )
 
-var Url string = "https://dinofyi.com/api/v1/"
 var ErrNotFound = errors.New("ressource introuvable")
 var ErrBadGateway = errors.New("reponse inattendue de l'API")
+var ErrInvalidID = errors.New("identifiant invalide")
 
-var client = &http.Client{Timeout: 3 * time.Second}
+var httpClient = &http.Client{Timeout: 3 * time.Second}
 
 func Getenv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
@@ -28,7 +28,7 @@ type Dinosaur struct {
 	Periode          string `json:"period"`
 	Alimentation     string `json:"diet"`
 	Hauteur          string `json:"height_m"`
-	Largueur         string `json:"length_m"`
+	Longueur         string `json:"length_m"`
 	Poids            string `json:"weight_kg"`
 	Slug             string `json:"slug"`
 }
@@ -71,7 +71,7 @@ func GetJSON(url string, destination any) error {
 		req.Header.Set("Authorization", "Bearer "+key)
 	}
 	// envoie la requete et attent la reponse
-	resp, err := client.Do(req)
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return err
 	}

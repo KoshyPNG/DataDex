@@ -2,56 +2,60 @@ package dino
 
 import (
 	"encoding/json"
-	"log"
+	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 )
 
-func Dino_page_id(id string) string {
-	int_id, err := strconv.Atoi(id)
-	if err != nil {
-		log.Fatal(err)
-	}
-	if int_id < 0 || int_id > 6142 {
-		log.Fatal("Invalid Dino ID")
-	}
-	page := int_id/20 + 1
-	reste := int_id % 20
-
-	resp, err := http.Get(Url + "dinosaurs/?page=" + strconv.Itoa(page))
-	if err != nil {
-		log.Fatal(err)
+func Dino_page_id(id string) (string, error) {
+	index, err := strconv.Atoi(id)
+	if err != nil || index < 0 {
+		return "", ErrInvalidID
 	}
 
-	defer resp.Body.Close()
-	var p struct {
-		Results []Dinosaur `json:"results"`
+	limit := ClientInstance.NbDinosAff
+	if limit != 10 && limit != 20 && limit != 40 {
+		limit = 20
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&p); err != nil {
-		log.Fatal(err)
+	params := url.Values{
+		"page":  {strconv.Itoa(index/limit + 1)},
+		"limit": {strconv.Itoa(limit)},
 	}
-	dino := p.Results[reste]
-	return dino.Slug
+	response, err := ClientInstance.GetDinosaurPage(params)
+	if err != nil {
+		return "", err
+	}
+	offset := index % limit
+	if offset >= len(response.Results) {
+		return "", ErrNotFound
+	}
+	return response.Results[offset].Slug, nil
 }
 
 func Dino_get(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		http.Error(w, "Missing id parameter", http.StatusBadRequest)
-		return
-	}
-	id = Dino_page_id(id)
-	var dino Dinosaur
-	err := GetJSON(Url+"dinosaurs/"+id, &dino)
+	slug, err := Dino_page_id(r.URL.Query().Get("id"))
 	if err != nil {
-		http.Error(w, "Error fetching dinosaur data", http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, ErrInvalidID):
+			http.Error(w, "Invalid id parameter", http.StatusBadRequest)
+		case errors.Is(err, ErrNotFound):
+			http.Error(w, "Dinosaur not found", http.StatusNotFound)
+		default:
+			http.Error(w, "Error fetching dinosaur data", http.StatusBadGateway)
+		}
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(dino)
-	if err != nil {
-		http.Error(w, "Error encoding dinosaur data", http.StatusInternalServerError)
+	var dinosaur Dinosaur
+	endpoint := strings.TrimRight(ClientInstance.BaseURL, "/") + "/dinosaurs/" + url.PathEscape(slug) + "/"
+	if err := GetJSON(endpoint, &dinosaur); err != nil {
+		http.Error(w, "Error fetching dinosaur data", http.StatusBadGateway)
 		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(dinosaur); err != nil {
+		http.Error(w, "Error encoding dinosaur data", http.StatusInternalServerError)
 	}
 }

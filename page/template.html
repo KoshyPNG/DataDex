@@ -8,10 +8,20 @@
 
 </head>
 <body>
-  <main><h2>
-    {{if .avant}}<a href="?page={{.avant}}">Précédent</a>{{end}}
-    <span>Page {{.ici}}</span>
-    <a href="?page={{.apres}}">Suivant</a></h2>
+  <main>
+    {{if .urlAvant}}
+    <nav aria-label="Pagination">
+      {{if .avant}}<a href="{{.LienAvant}}">Précédent</a>{{end}}
+      {{if .Total}}<span>Page {{.Page}} / {{.Total}}</span>{{else}}<span>Aucune page</span>{{end}}
+      {{if .apres}}<a href="{{.LienApres}}">Suivant</a>{{end}}
+    </nav>
+    {{else if .ici}}
+    <nav aria-label="Pagination">
+      {{if .avant}}<a href="?page={{.avant}}">Précédent</a>{{end}}
+      <span>Page {{.ici}}</span>
+      {{if .apres}}<a href="?page={{.apres}}">Suivant</a>{{end}}
+    </nav>
+    {{end}}
     {{block "content" .}}{{end}}
   </main>
   <footer class="site-footer"><div class="wrap">DinoDex – données issues de l’API Dinosaures.</div>

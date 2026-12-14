@@ -2,56 +2,60 @@ package dino
 
 import (
 	"encoding/json"
-	"log"
+	"errors"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 )
 
-func Site_page_id(id string) string {
-	int_id, err := strconv.Atoi(id)
-	if err != nil {
-		log.Fatal(err)
-	}
-	if int_id < 0 || int_id > 5827 {
-		log.Fatal("Invalid Site ID")
-	}
-	page := int_id/20 + 1
-	reste := int_id % 20
-
-	resp, err := http.Get(Url + "sites/?page=" + strconv.Itoa(page))
-	if err != nil {
-		log.Fatal(err)
+func Site_page_id(id string) (string, error) {
+	index, err := strconv.Atoi(id)
+	if err != nil || index < 0 {
+		return "", ErrInvalidID
 	}
 
-	defer resp.Body.Close()
-	var p struct {
-		Results []Site `json:"results"`
+	limit := ClientInstance.NbSitesAff
+	if limit != 10 && limit != 20 && limit != 40 {
+		limit = 20
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&p); err != nil {
-		log.Fatal(err)
+	params := url.Values{
+		"page":  {strconv.Itoa(index/limit + 1)},
+		"limit": {strconv.Itoa(limit)},
 	}
-	site := p.Results[reste]
-	return site.Slug
+	response, err := ClientInstance.GetSitePage(params)
+	if err != nil {
+		return "", err
+	}
+	offset := index % limit
+	if offset >= len(response.Results) {
+		return "", ErrNotFound
+	}
+	return response.Results[offset].Slug, nil
 }
 
 func Site_get(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		http.Error(w, "Missing id parameter", http.StatusBadRequest)
-		return
-	}
-	id = Site_page_id(id)
-	var site Site
-	err := GetJSON(Url+"sites/"+id, &site)
+	slug, err := Site_page_id(r.URL.Query().Get("id"))
 	if err != nil {
-		http.Error(w, "Error fetching site data", http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, ErrInvalidID):
+			http.Error(w, "Invalid id parameter", http.StatusBadRequest)
+		case errors.Is(err, ErrNotFound):
+			http.Error(w, "Site not found", http.StatusNotFound)
+		default:
+			http.Error(w, "Error fetching site data", http.StatusBadGateway)
+		}
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(site)
-	if err != nil {
-		http.Error(w, "Error encoding site data", http.StatusInternalServerError)
+	var site Site
+	endpoint := strings.TrimRight(ClientInstance.BaseURL, "/") + "/sites/" + url.PathEscape(slug) + "/"
+	if err := GetJSON(endpoint, &site); err != nil {
+		http.Error(w, "Error fetching site data", http.StatusBadGateway)
 		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(site); err != nil {
+		http.Error(w, "Error encoding site data", http.StatusInternalServerError)
 	}
 }
