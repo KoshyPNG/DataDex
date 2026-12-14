@@ -24,6 +24,7 @@ func LoadPages() {
 		"periodes.html",
 		"erreur.html",
 		"apropos.html",
+		"dino_detail.html",
 	}
 	for _, file := range Pages {
 		//Parcours les pages

@@ -2,7 +2,7 @@
   --fond: #ECEFEC;        /* fond de la page */
   --papier: #F8F9F7;     /* fond des cartes */
   --encre: black;     /* texte principal */
-  --attenue: #5B6B6E;     /* texte secondaire */
+  --attenue: #26292a;     /* texte secondaire */
   --bordure: #C9D1CD;      /* bordures */
   --sarcelle: #1e21dc;      /* couleur principale */
   --ambre: #421ab9;     /* accent */
@@ -133,6 +133,7 @@ main form.search-form button:hover { background: var(--sarcelle); }
 
 /* 8. Cartes (raccourcis + dinosaures) */
 .card {
+  position: relative;
   background: var(--papier);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
@@ -141,6 +142,17 @@ main form.search-form button:hover { background: var(--sarcelle); }
   flex-direction: column;
   gap: .4rem;
 }
+.card-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--rayon);
+}
+.favorite-form {
+  position: relative;
+  z-index: 2;
+}
+.dino-detail { max-width: 720px; margin: 0 auto; }
 
 /* 9. Liste des dinosaures : grille de cartes */
 .grid {

@@ -1,0 +1,17 @@
+{{define "content"}}
+<article class="card dino-detail">
+  <h1>{{.Dinosaure.Nom}}</h1>
+  {{if .Dinosaure.Nom_Scientifique}}<p class="sci">{{.Dinosaure.Nom_Scientifique}}</p>{{end}}
+  <div class="tags">
+    {{if .Dinosaure.Classification}}<span class="tag">{{.Dinosaure.Classification}}</span>{{end}}
+    {{if .Dinosaure.Alimentation}}<span class="tag diet">{{.Dinosaure.Alimentation}}</span>{{end}}
+    {{if .Dinosaure.Periode}}<span class="tag">{{.Dinosaure.Periode}}</span>{{end}}
+  </div>
+  <dl class="specs">
+    {{if .Dinosaure.Hauteur}}<div><dt>Hauteur</dt><dd>{{.Dinosaure.Hauteur}} m</dd></div>{{end}}
+    {{if .Dinosaure.Largueur}}<div><dt>Longueur</dt><dd>{{.Dinosaure.Largueur}} m</dd></div>{{end}}
+    {{if .Dinosaure.Poids}}<div><dt>Poids</dt><dd>{{.Dinosaure.Poids}} kg</dd></div>{{end}}
+  </dl>
+  <a href="/dinosaurs">Retour à la liste</a>
+</article>
+{{end}}

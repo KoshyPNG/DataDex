@@ -15,6 +15,7 @@
 {{if .Dinosaures}}
 <ul class="grid">{{range .Dinosaures}}
 <li class="card">
+  <a class="card-link" href="/dinosaurs/{{.Slug}}" aria-label="Voir les détails de {{.Nom}}"></a>
   <div class="card-title">
     <h3>{{.Nom}}</h3>
     <!-- chaque bouton envoie le slug du dinosaure au serveur. Si ce slug est déjà dans les favoris, le bouton reçoit la classe is-favorite et aria-pressed="true"-->

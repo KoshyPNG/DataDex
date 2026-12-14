@@ -16,6 +16,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", Handlers.HandleAccueil)
 	mux.HandleFunc("GET /dinosaurs", Handlers.HandleDinosaures)
+	mux.HandleFunc("GET /dinosaurs/{slug}", Handlers.HandleDinoDetail)
 	mux.HandleFunc("GET /favoris", Handlers.HandleFavoris)
 	mux.HandleFunc("POST /favoris/toggle", Handlers.HandleToggleFavori)
 	mux.HandleFunc("GET /sites", Handlers.HandleSites)

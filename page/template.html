@@ -8,7 +8,7 @@
 
 </head>
 <body>
-  <main>{{if not .Status}}<h2>
+  <main>{{if and (not .Status) .ici}}<h2>
     {{if .avant}}<a href="?page={{.avant}}">Précédent</a>{{end}}
     <span>Page {{.ici}}</span>
     <a href="?page={{.apres}}">Suivant</a></h2>

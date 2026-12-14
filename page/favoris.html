@@ -6,6 +6,7 @@
 {{if .Dinosaures}}
 <ul class="grid">{{range .Dinosaures}}
 <li class="card">
+  <a class="card-link" href="/dinosaurs/{{.Slug}}" aria-label="Voir les détails de {{.Nom}}"></a>
   <div class="card-title">
     <h3>{{.Nom}}</h3>
     <form class="favorite-form" method="post" action="/favoris/toggle">
