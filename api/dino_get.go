@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-func dino_page_id(id string) string {
+func Dino_page_id(id string) string {
 	int_id, err := strconv.Atoi(id)
 	if err != nil {
 		log.Fatal(err)
@@ -16,7 +16,7 @@ func dino_page_id(id string) string {
 		log.Fatal("Invalid Dino ID")
 	}
 	page := int_id/20 + 1
-	reste := page % 20
+	reste := int_id % 20
 
 	resp, err := http.Get(Url + "dinosaurs/?page=" + strconv.Itoa(page))
 	if err != nil {
@@ -40,7 +40,7 @@ func Dino_get(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Missing id parameter", http.StatusBadRequest)
 		return
 	}
-	id = dino_page_id(id)
+	id = Dino_page_id(id)
 	var dino Dinosaur
 	err := GetJSON(Url+"dinosaurs/"+id, &dino)
 	if err != nil {

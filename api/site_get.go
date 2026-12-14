@@ -7,7 +7,7 @@ import (
 	"strconv"
 )
 
-func site_page_id(id string) string {
+func Site_page_id(id string) string {
 	int_id, err := strconv.Atoi(id)
 	if err != nil {
 		log.Fatal(err)
@@ -16,7 +16,7 @@ func site_page_id(id string) string {
 		log.Fatal("Invalid Site ID")
 	}
 	page := int_id/20 + 1
-	reste := page % 20
+	reste := int_id % 20
 
 	resp, err := http.Get(Url + "sites/?page=" + strconv.Itoa(page))
 	if err != nil {
@@ -40,7 +40,7 @@ func Site_get(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Missing id parameter", http.StatusBadRequest)
 		return
 	}
-	id = site_page_id(id)
+	id = Site_page_id(id)
 	var site Site
 	err := GetJSON(Url+"sites/"+id, &site)
 	if err != nil {

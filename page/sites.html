@@ -4,7 +4,8 @@
 <form class="search-form" method="get" action="/sites" role="search">
   <label class="sr-only" for="site-search">Rechercher un site de fouilles</label>
   <input id="site-search" type="search" name="q" value="{{if .Recherche}}{{.Recherche}}{{else if .Query}}{{.Query}}{{end}}" placeholder="Rechercher un site de fouilles">
-  <button type="submit">Rechercher</button>
+  <button type="submit">Rechercher</button><a href="/random-site" class="btn">🎲 Site au hasard</a>
+</form>
 </form>
 <p class="muted">Formations géologiques où des fossiles ont été extraits.</p>
 <form method="get" action="/sites">
