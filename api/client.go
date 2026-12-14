@@ -10,6 +10,7 @@ import (
 )
 
 const dinosaurAPIPageSize = 20
+const siteAPIPageSize = 20
 
 type Client struct {
 	BaseURL string
@@ -152,8 +153,8 @@ func (c *Client) GetSitePage(params url.Values) (PaginatedResponse[Site], error)
 	}
 	c.mu.Unlock()
 
-	var response PaginatedResponse[Site]
-	if err := GetJSON(endpoint, &response); err != nil {
+	response, err := c.fetchSitePage(params, endpoint)
+	if err != nil {
 		return response, err
 	}
 	if c.TTL > 0 {
@@ -164,6 +165,63 @@ func (c *Client) GetSitePage(params url.Values) (PaginatedResponse[Site], error)
 		c.filtre_sites = endpoint
 		c.siteLe = time.Now()
 		c.mu.Unlock()
+	}
+	return response, nil
+}
+
+func (c *Client) fetchSitePage(params url.Values, endpoint string) (PaginatedResponse[Site], error) {
+	limit, err := strconv.Atoi(params.Get("limit"))
+	if err != nil || (limit != 10 && limit != 20 && limit != 40) {
+		var response PaginatedResponse[Site]
+		err := GetJSON(endpoint, &response)
+		return response, err
+	}
+
+	page := 1
+	if value := params.Get("page"); value != "" {
+		page, err = strconv.Atoi(value)
+		if err != nil || page < 1 {
+			var response PaginatedResponse[Site]
+			err := GetJSON(endpoint, &response)
+			return response, err
+		}
+	}
+	maxInt := int(^uint(0) >> 1)
+	if page-1 > maxInt/limit {
+		var response PaginatedResponse[Site]
+		err := GetJSON(endpoint, &response)
+		return response, err
+	}
+
+	start := (page - 1) * limit
+	sourcePage := start/siteAPIPageSize + 1
+	offset := start % siteAPIPageSize
+	remaining := limit
+	response := PaginatedResponse[Site]{}
+
+	for remaining > 0 {
+		sourceParams := params.Clone()
+		sourceParams.Set("page", strconv.Itoa(sourcePage))
+		sourceParams.Set("limit", strconv.Itoa(siteAPIPageSize))
+		var source PaginatedResponse[Site]
+		if err := GetJSON(c.endpoint("sites", sourceParams), &source); err != nil {
+			return PaginatedResponse[Site]{}, err
+		}
+		if sourcePage == start/siteAPIPageSize+1 {
+			response.Count = source.Count
+		}
+		if offset >= len(source.Results) {
+			break
+		}
+
+		take := min(remaining, len(source.Results)-offset)
+		response.Results = append(response.Results, source.Results[offset:offset+take]...)
+		remaining -= take
+		if len(source.Results) < siteAPIPageSize {
+			break
+		}
+		sourcePage++
+		offset = 0
 	}
 	return response, nil
 }

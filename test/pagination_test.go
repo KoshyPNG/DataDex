@@ -192,7 +192,7 @@ func TestListHandlersPreservePaginationFilters(t *testing.T) {
 	}
 	for key, want := range map[string]string{
 		"page":    "1",
-		"limit":   "10",
+		"limit":   "20",
 		"search":  "Scollard",
 		"country": "canada",
 	} {
