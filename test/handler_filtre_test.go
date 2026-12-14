@@ -1,4 +1,4 @@
-package dino
+package dino_test
 
 import (
 	"net/http/httptest"

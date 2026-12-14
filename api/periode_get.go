@@ -2,52 +2,51 @@ package dino
 
 import (
 	"encoding/json"
-	"log"
+	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 )
 
-func periode_page_id(id string) string {
-	int_id, err := strconv.Atoi(id)
-
-	if int_id < 0 || int_id > 15 {
-		log.Fatal("Invalid Periode ID")
+func periode_page_id(id string) (string, error) {
+	index, err := strconv.Atoi(id)
+	if err != nil || index < 0 {
+		return "", ErrInvalidID
 	}
 
-	resp, err := http.Get(Url + "periods/")
-	if err != nil {
-		log.Fatal(err)
+	var response PaginatedResponse[Periode]
+	endpoint := strings.TrimRight(ClientInstance.BaseURL, "/") + "/periods/"
+	if err := GetJSON(endpoint, &response); err != nil {
+		return "", err
 	}
-
-	defer resp.Body.Close()
-	var p struct {
-		Results []Periode `json:"results"`
+	if index >= len(response.Results) {
+		return "", ErrNotFound
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&p); err != nil {
-		log.Fatal(err)
-	}
-	periode := p.Results[int_id]
-	return periode.Slug
+	return response.Results[index].Slug, nil
 }
 
 func Periode_get(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	if id == "" {
-		http.Error(w, "Missing id parameter", http.StatusBadRequest)
-		return
-	}
-	id = periode_page_id(id)
-	var periode Periode
-	err := GetJSON(Url+"periods/"+id, &periode)
+	slug, err := periode_page_id(r.URL.Query().Get("id"))
 	if err != nil {
-		http.Error(w, "Error fetching period data", http.StatusInternalServerError)
+		switch {
+		case errors.Is(err, ErrInvalidID):
+			http.Error(w, "Invalid id parameter", http.StatusBadRequest)
+		case errors.Is(err, ErrNotFound):
+			http.Error(w, "Period not found", http.StatusNotFound)
+		default:
+			http.Error(w, "Error fetching period data", http.StatusBadGateway)
+		}
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(periode)
-	if err != nil {
-		http.Error(w, "Error encoding period data", http.StatusInternalServerError)
+	var periode Periode
+	endpoint := strings.TrimRight(ClientInstance.BaseURL, "/") + "/periods/" + slug + "/"
+	if err := GetJSON(endpoint, &periode); err != nil {
+		http.Error(w, "Error fetching period data", http.StatusBadGateway)
 		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(periode); err != nil {
+		http.Error(w, "Error encoding period data", http.StatusInternalServerError)
 	}
 }

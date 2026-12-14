@@ -4,15 +4,28 @@
 <form class="search-form" method="get" action="/sites" role="search">
   <label class="sr-only" for="site-search">Rechercher un site de fouilles</label>
   <input id="site-search" type="search" name="q" value="{{if .Recherche}}{{.Recherche}}{{else if .Query}}{{.Query}}{{end}}" placeholder="Rechercher un site de fouilles">
+  <input type="hidden" name="limit" value="{{.Limit}}">
+  <input type="hidden" name="country" value="{{.Filtre.Pays}}">
+  <input type="hidden" name="min_discoveries" value="{{.Filtre.Nombre_decouvertes}}">
   <button type="submit">Rechercher</button><a href="/random-site" class="btn">🎲 Site au hasard</a>
-</form>
 </form>
 <p class="muted">Formations géologiques où des fossiles ont été extraits.</p>
 <form method="get" action="/sites">
   <input type="hidden" name="q" value="{{.Query}}">
+  <input type="hidden" name="limit" value="{{.Limit}}">
   <input name="country" value="{{.Filtre.Pays}}" placeholder="Pays">
   <input type="number" name="min_discoveries" min="0" step="1" value="{{.Filtre.Nombre_decouvertes}}" placeholder="Nombre minimum de découvertes">
   <button type="submit">Filtrer</button>
+</form>
+<form method="post" action="/limit">
+  <label for="site-limit">Résultats par page</label>
+  <select id="site-limit" name="limit">
+    <option value="10"{{if eq .Limit 10}} selected{{end}}>10</option>
+    <option value="20"{{if eq .Limit 20}} selected{{end}}>20</option>
+    <option value="40"{{if eq .Limit 40}} selected{{end}}>40</option>
+  </select>
+  <input type="hidden" name="retour" value="{{.Retour}}">
+  <button type="submit">Appliquer</button>
 </form>
 <ul class="sites">
   {{range .Sites}}

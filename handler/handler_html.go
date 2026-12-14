@@ -2,10 +2,10 @@ package dino
 
 import (
 	"bytes"
+	"html/template"
 	"log"
 	"net/http"
 	"path/filepath"
-	"text/template"
 
 	assets "dino/page"
 )

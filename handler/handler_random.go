@@ -5,14 +5,21 @@ import (
 	"log"
 	"math/rand"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 )
 
 func HandleRandomDino(w http.ResponseWriter, r *http.Request) {
-	slug := api.Dino_page_id(strconv.Itoa(rand.Intn(6142)))
+	slug, err := api.Dino_page_id(strconv.Itoa(rand.Intn(6142)))
+	if err != nil {
+		HandleError(w, err)
+		return
+	}
 
 	var dino api.Dinosaur
-	err := api.GetJSON(apiURL+"/dinosaurs/"+slug+"/", &dino)
+	endpoint := strings.TrimRight(api.ClientInstance.BaseURL, "/") + "/dinosaurs/" + url.PathEscape(slug) + "/"
+	err = api.GetJSON(endpoint, &dino)
 	if err != nil {
 		HandleError(w, err)
 		return
@@ -34,16 +41,25 @@ func HandleRandomDino(w http.ResponseWriter, r *http.Request) {
 		"Query":      "",
 		"Filtre":     LireFiltreDino(r), // vide, mais le template l'utilise
 		"Favoris":    favorisActifs,
-		"ici":        1,
-		"apres":      2,
+		"Limit":      LireLimit(r, api.ClientInstance.NbDinosAff),
+		"Retour":     cheminRetourSansLimit(r),
+		"Page":       1,
+		"Total":      1,
+		"avant":      false,
+		"apres":      false,
 	})
 }
 
 func HandleRandomSite(w http.ResponseWriter, r *http.Request) {
-	slug := api.Site_page_id(strconv.Itoa(rand.Intn(5828)))
+	slug, err := api.Site_page_id(strconv.Itoa(rand.Intn(5827)))
+	if err != nil {
+		HandleError(w, err)
+		return
+	}
 
 	var site api.Site
-	err := api.GetJSON(apiURL+"/sites/"+slug+"/", &site)
+	endpoint := strings.TrimRight(api.ClientInstance.BaseURL, "/") + "/sites/" + url.PathEscape(slug) + "/"
+	err = api.GetJSON(endpoint, &site)
 	if err != nil {
 		HandleError(w, err)
 		return
@@ -65,7 +81,11 @@ func HandleRandomSite(w http.ResponseWriter, r *http.Request) {
 		"Query":   "",
 		"Filtre":  LireFiltreSites(r), // vide, mais le template l'utilise
 		"Favoris": favorisActifs,
-		"ici":     1,
-		"apres":   2,
+		"Limit":   LireLimit(r, api.ClientInstance.NbSitesAff),
+		"Retour":  cheminRetourSansLimit(r),
+		"Page":    1,
+		"Total":   1,
+		"avant":   false,
+		"apres":   false,
 	})
 }

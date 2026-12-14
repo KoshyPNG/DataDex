@@ -20,6 +20,7 @@ func main() {
 	mux.HandleFunc("GET /favoris", Handlers.HandleFavoris)
 	mux.HandleFunc("POST /favoris/toggle", Handlers.HandleToggleFavori)
 	mux.HandleFunc("GET /sites", Handlers.HandleSites)
+	mux.HandleFunc("POST /limit", Handlers.HandleLimit)
 	mux.HandleFunc("GET /periods", Handlers.HandlePeriodes)
 	mux.HandleFunc("GET /style.css", Handlers.HandleStyle)
 	mux.HandleFunc("GET /page/background.jpg", Handlers.HandleBackground)

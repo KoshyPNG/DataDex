@@ -17,6 +17,9 @@ type Erreur struct {
 
 // Déterminer le statut HTTP autre que les erreurs de base
 func GetStatusFor(err error) int {
+	if errors.Is(err, api.ErrInvalidID) {
+		return http.StatusBadRequest
+	}
 	if errors.Is(err, api.ErrNotFound) {
 		return http.StatusNotFound
 	}
