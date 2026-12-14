@@ -6,6 +6,8 @@ import (
 	"net/url"
 )
 
+var apiURL = "http://localhost:8000"
+
 func HandleDinoDetail(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("slug")
 	if slug == "" {
